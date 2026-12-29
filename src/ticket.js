@@ -12,11 +12,22 @@
       pending.removeAttribute('aria-busy')
       pending = null
     }
-    // A direct chapter link needs no curtain. Once seen, keep it for transitions.
-    if (!leaf) stage.dataset.ticket = 'true'
     stage.dataset.chapter = leaf
     if (show) show.route(leaf)
     else stage.dataset.page = leaf ? 'book' : 'start'
+
+    // A direct chapter link needs no curtain. Once seen, keep it for transitions.
+    if (!leaf && !stage.hasAttribute('data-ticket')) {
+      stage.dataset.ticket = 'true'
+      // The paper and controls are live immediately. Let the three embedded
+      // fonts settle together so fallback lettering never moves the ticket art.
+      if (document.fonts) {
+        const faces = ['500 72px TicketSerif','700 16px TicketSans','600 22px TicketHand']
+        stage.dataset.printing = 'true'
+        Promise.allSettled(faces.map(face=>document.fonts.load(face)))
+          .then(()=>delete stage.dataset.printing)
+      }
+    }
   }
   setView()
   window.addEventListener('hashchange', () => {

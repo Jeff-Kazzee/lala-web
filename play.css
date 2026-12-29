@@ -7,6 +7,7 @@
 .hint :is(.wait,.retry),.invite[aria-busy] .hint :is(.tear,svg),#theatre[data-failed] .hint :is(.tear,svg){display:none}
 .invite[aria-busy] .hint .wait,#theatre[data-failed] .hint .retry{display:inline}
 .invite[aria-busy]{cursor:progress;--pull:.54}
+#theatre[data-page=start][data-printing] :is(.admit>*,.stub>*,.hint,.wings){opacity:0}
 #theatre{
   --wine:#8c1e15;--paper:#ffefc9;--border:#ae6930;--ink:#401c15;--ink2:#722b1b;
   color:var(--ink);isolation:isolate;position:relative;height:100vh;height:100dvh;
@@ -16,6 +17,9 @@
 #theatre:not([data-page=start]),#theatre:has(.invite[aria-busy]){
   background-image:url(/stage.webp),var(--lake);
 }
+/* A response can pause between the stage tag, its script and the two curtains.
+   Until both halves exist, avoid painting or fetching the lake behind them. */
+#theatre:not(:has(.drape.right)){background:#900e12;font-family:TicketSans,sans-serif}
 #theatre button,#theatre a{touch-action:manipulation}
 #theatre :focus-visible,.return:focus-visible{outline:3px solid #027574;outline-offset:5px;box-shadow:0 0 0 8px #fffbde}
 #theatre [tabindex="-1"]:focus{outline:none;box-shadow:none}

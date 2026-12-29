@@ -2,6 +2,7 @@
 const {chromium,firefox,webkit} = require('playwright-core')
 const assert = require('node:assert/strict')
 const {resolve} = require('node:path')
+const {readFileSync} = require('node:fs')
 
 async function chapter(page,hash,ready=true) {
   const theatre=page.locator(ready?'#theatre[data-page=book]':'#theatre')
@@ -68,6 +69,29 @@ async function earlyInput(page,scenario,touch) {
   }
 }
 
+// Reproduce a network pause before the inline ticket script reaches the browser.
+// No product page or pale scenery should appear under the incoming curtains.
+async function partialEntry(browser) {
+  const html=readFileSync('dist/index.html','utf8')
+  const boundary=html.indexOf('<script data-play')
+  assert(boundary>html.indexOf('id="theatre"'))
+  const page=await browser.newPage()
+  const assets=[]
+  try{
+    await page.route('**/*',route=>{
+      const path=new URL(route.request().url()).pathname
+      if(path==='/') return route.fulfill({contentType:'text/html',body:html.slice(0,boundary)})
+      assets.push(path)
+      return route.fulfill({path:resolve('dist',path.slice(1))})
+    })
+    await page.goto('https://lala.test/')
+    const color=await page.locator('#theatre').evaluate(el=>getComputedStyle(el).backgroundColor)
+    assert.equal(color,'rgb(144, 14, 18)')
+    assert(!assets.includes('/stage.webp'),'the lake was fetched before the ticket script')
+    console.log('Partial HTML passed')
+  } finally {await page.close()}
+}
+
 // Hold a real dependency so the ticket is visible before the tour can run.
 async function firstPaint(browser,width,height,{hash='',javaScriptEnabled=true,scenario='idle'}={}) {
   const touch=width<700
@@ -98,11 +122,14 @@ async function firstPaint(browser,width,height,{hash='',javaScriptEnabled=true,s
     await page.goto('https://lala.test/'+hash,{waitUntil:'commit'})
     await page.locator('#product').waitFor({state:'attached'})
     // Wait for a styled frame while the tour module is still unavailable.
+    // Only the embedded lettering should be ready while external art is held.
+    if(ticket) await page.locator('#theatre[data-ticket]:not([data-printing])').waitFor()
     if(!javaScriptEnabled) await page.waitForLoadState('load')
     else await page.evaluate(async showTicket=>{
       if(showTicket){
-        await Promise.all(['500 72px TicketSerif','700 16px TicketSans','600 22px TicketHand']
-          .map(face=>document.fonts.load(face)))
+        for(const face of ['500 72px TicketSerif','700 16px TicketSans','600 22px TicketHand']){
+          if(!document.fonts.check(face)) throw new Error('Ticket font unavailable: '+face)
+        }
       }
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
     },ticket)
@@ -343,6 +370,7 @@ async function main(){
     proxy:{server:'http://127.0.0.1:1'}
   })
   try{
+    await partialEntry(browser)
     for(const [width,height] of [[1280,800],[390,844]]){
       for(const scenario of ['single','double','idle']) await firstPaint(browser,width,height,{scenario})
     }
