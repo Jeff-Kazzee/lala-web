@@ -16,7 +16,7 @@ body,h1,h2,h3,p{margin:0}
 a{color:inherit;text-underline-offset:.22em}
 a:hover,.watch:hover{color:var(--red)}
 button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:0}
-:focus-visible,.preview input:focus-visible+label{outline:3px solid #09728a;outline-offset:5px}
+:focus-visible,.preview a:focus-visible,.preview input:focus-visible+label{outline:3px solid #09728a;outline-offset:5px}
 img{display:block;max-width:100%}
 svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 h1,h2,h3,.brand,.tagline{font-family:var(--serif);font-weight:500;line-height:1.08}

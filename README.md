@@ -1,6 +1,6 @@
 # Lala 拉拉
 
-The website for [Lala](https://github.com/Jeff-Kazzee/lala), a desktop app for small teams of AI agents. The site uses [Blood Web](https://github.com/anomalyco/blood-web) to render one static page. Native popovers and radio buttons handle the download picker, opening animation and day/night preview.
+[Live website](https://graceful-cairn-pp3z.here.now/) for [Lala](https://github.com/Jeff-Kazzee/lala), a desktop app for small teams of AI agents. The site uses [Blood Web](https://github.com/anomalyco/blood-web) to render one static page. Native popovers and radio buttons handle the download picker, opening animation and day/night preview.
 
 ## Build
 
@@ -18,7 +18,7 @@ Open http://127.0.0.1:8000/ at phone and desktop widths. Open both download butt
 
 ## Publish
 
-Only publish the contents of dist to [here.now](https://here.now/docs). Use the existing site slug when publishing an update. Keep credentials and publisher state outside the published folder. There is no automatic deploy on push.
+Only publish the contents of dist to [here.now](https://here.now/docs). Use the existing site slug `graceful-cairn-pp3z` when publishing an update. Keep credentials and publisher state outside the published folder. There is no automatic deploy on push.
 
 ## Credits
 

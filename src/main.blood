@@ -94,7 +94,7 @@ priv fn tour(mut v: web.View<web.NoMsg>) {
         v.h2 { v => v.text("One goal, one small crew.") }
         v.div { v =>
             v.class("steps")
-            step("01", "Talk to the lead", "Tell her what you want to change. She writes down the goal and opens a separate Git branch for the work.", mut v)
+            step("01", "Talk to the lead", "Start with a Git project that has at least one commit. Tell the lead your goal and she’ll open a separate branch.", mut v)
             step("02", "Follow the boats", "Each agent has her own boat on the lake. One does the work. Another starts fresh and checks it.", mut v)
             step("03", "Decide what stays", "Read the changes and the checks in one window. Ask for another pass or accept the work on its branch.", mut v)
         }
@@ -182,7 +182,7 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
             v.a("https://git-scm.com/downloads/") { v => v.text("Git") }
             v.text(" and ")
             v.a("https://pi.dev/") { v => v.text("Pi") }
-            v.text(" first. The installers are unsigned. Agents run as you, without a sandbox.")
+            v.text(" first. The installers are unsigned. Agents run as you, without a sandbox. Make a first Git commit before you start, or agents can edit your original folder.")
         }
         installer("Windows", "Lala_0.1.1_x64-setup.exe", "x64 · .exe", mut v)
         installer("macOS", "Lala_0.1.1_aarch64.dmg", "Apple silicon · .dmg", mut v)
@@ -205,12 +205,23 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
 
 priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     let site = web_build.Site.new("dist")
+    site.origin = "https://graceful-cairn-pp3z.here.now"
     site.public_dir = "assets"
     site.emit_cf_headers = false
     site.emit_manifest = false
     let head = web.Head.new("Lala 拉拉 · A desktop app for teams of AI agents")
     head.description = "Give your agents one goal, follow their boats and review their work. Download Lala for Windows, macOS or Linux."
     head.theme_color = "#fff1d9"
+    head.canonical = site.canonical("/")
+    head.og = web.OgMeta {
+        site_name: "Lala",
+        title: "Lala · A quiet desktop app for small teams of AI agents",
+        description: head.description.clone(),
+        url: head.canonical.clone(),
+        image: site.canonical("/lake.webp"),
+        image_type: "image/webp",
+        image_alt: "Two boats tied by red silk on a mountain lake.",
+    }
     head.favicon_svg("/heart.svg")
     head.stylesheet(site.add_asset("style.css", "style.css")?)
     let v = web.View.new<web.NoMsg>()
