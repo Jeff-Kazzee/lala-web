@@ -21,7 +21,7 @@
   width:min(100%,580px);padding:clamp(23px,2.3vw,42px);
   color:var(--ink);transform-origin:50% -200px;
 }
-.note h1{display:flex;align-items:center;justify-content:center;margin:.035em 0 .11em;
+.note .wordmark{display:flex;align-items:center;justify-content:center;margin:.035em 0 .11em;
   color:var(--wine);font:500 clamp(66px,min(7vw,12dvh),130px)/.96 TicketSerif,Georgia,serif;letter-spacing:-.055em}
 .note h2{font:600 clamp(31px,min(3.25vw,5.8dvh),60px)/1.04 Caveat,cursive;
   letter-spacing:-.018em;color:var(--wine);margin:.2em auto .36em}
@@ -140,7 +140,7 @@
   #window{max-width:min(620px,56dvh)}
   #window:before{display:none}
   .leaf .choices{grid-row:3;margin:0}
-  .note h1{font-size:clamp(54px,8.8dvh,96px)}
+  .note .wordmark{font-size:clamp(54px,8.8dvh,96px)}
   .note h2{font-size:clamp(29px,4.3dvh,44px)}
   .note p,.note>a,.note .watch{font-size:clamp(17px,2.2dvh,21px)}
   #tour #explain{min-height:3.8em}
@@ -171,7 +171,7 @@
 @media(max-height:680px){
   #theatre #product .leaf{padding-block:8dvh 10px;gap:10px}
   .leaf .note{padding:14px 16px}
-  .note h1{font-size:54px}
+  .note .wordmark{font-size:54px}
   .note h2{font-size:28px}
   .note p,.note>a,.note .watch{font-size:16px;line-height:1.14}
   .leaf .choices :is(button,a),#tour .choices :is(button,a){font-size:19px;min-height:40px}
@@ -183,7 +183,7 @@
 @media(max-height:510px) and (orientation:landscape){
   #theatre #product .leaf{padding:5dvh 8vw 9px;column-gap:3%}
   .note .kicker{font-size:11px}
-  .note h1{font-size:44px}
+  .note .wordmark{font-size:44px}
   .note h2{font-size:25px;margin:.06em 0 .16em}
   .note p,.note>a,.note .watch{font-size:15px;line-height:1.08}
   .note p+p,.note>a{margin-top:.35em}

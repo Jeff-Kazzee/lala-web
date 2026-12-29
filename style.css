@@ -9,6 +9,8 @@
 }
 *{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
+.accessible-title{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;font-family:system-ui,sans-serif}
 a{color:inherit;text-underline-offset:.22em}
 a:hover{color:var(--red)}
 button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:0}
@@ -44,4 +46,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;letter-spacin
   #downloads h2{font-size:35px}
   .installer{font-size:17px}
   .installer svg{margin-left:6px}
+}
+@media(max-height:650px) and (orientation:portrait){
+  #downloads{padding:20px 17px}
+  #downloads p:not(.kicker){font-size:16px;line-height:1.23;margin:10px 0 12px}
+  #downloads .installer{padding:10px 0}
+  #downloads div{padding-top:10px}
+}
+@media(max-height:465px) and (min-width:540px){
+  #downloads:popover-open{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;
+    column-gap:24px;width:min(94vw,820px);padding:13px 52px 13px 18px}
+  #downloads .close{right:7px;top:9px;width:34px;height:34px}
+  #downloads .kicker{grid-area:1/1;font-size:13px}
+  #downloads h2{grid-area:2/1;font-size:clamp(26px,5vw,36px)}
+  #downloads p:not(.kicker){grid-area:3/1/6;align-self:start;margin:4px 0 0;font-size:16px;line-height:1.18}
+  #downloads .installer,#downloads div{grid-column:2;font-size:16px;padding:9px 0;min-height:42px}
+  #downloads .installer:first-of-type{border:0}
+  #downloads .installer svg{margin-left:5px}
 }

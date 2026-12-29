@@ -17,13 +17,14 @@ priv fn program(mut v: web.View<web.NoMsg>) {
             }
             v.div { v =>
                 v.class("speech note")
-                v.small { v => v.class("kicker"); v.text("The desktop app") }
-                v.h1 { v =>
+                v.small { v => v.class("kicker"); v.text("Open-source desktop app") }
+                v.h2 { v =>
+                    v.class("wordmark")
                     v.text("Lala")
                     prop("seal",mut v)
                 }
                 v.p { v =>
-                    v.text("Give a small crew of AI agents one goal in a Git project. Follow their boats, review the edits and decide what stays.")
+                    v.text("Give AI coding agents a goal in your Git project. Follow their boats, review their changes and decide what stays.")
                 }
             }
             v.div { v =>

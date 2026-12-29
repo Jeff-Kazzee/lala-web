@@ -1,0 +1,54 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://justlalaapp.xyz/#website",
+      "url": "https://justlalaapp.xyz/",
+      "name": "Lala",
+      "alternateName": "Lala 拉拉",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://justlalaapp.xyz/#page",
+      "url": "https://justlalaapp.xyz/",
+      "name": "Lala · Open-source desktop app for AI coding agents",
+      "isPartOf": {"@id": "https://justlalaapp.xyz/#website"},
+      "mainEntity": {"@id": "https://justlalaapp.xyz/#app"},
+      "inLanguage": "en",
+      "primaryImageOfPage": {
+        "@type": "ImageObject",
+        "url": "https://justlalaapp.xyz/lala-social.jpg",
+        "width": 1200,
+        "height": 630
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://justlalaapp.xyz/#app",
+      "name": "Lala",
+      "alternateName": "拉拉",
+      "url": "https://justlalaapp.xyz/",
+      "description": "Lala is an open-source desktop app for managing AI coding agents. Give the crew a goal in a Git project, follow their work and decide which changes to keep.",
+      "author": {"@type": "Person", "name": "Jeff Kazzee", "url": "https://github.com/Jeff-Kazzee"},
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": ["Windows", "macOS", "Linux"],
+      "softwareVersion": "0.1.1",
+      "softwareRequirements": "Git and Pi",
+      "image": "https://justlalaapp.xyz/lala-social.jpg",
+      "screenshot": ["https://justlalaapp.xyz/window.webp", "https://justlalaapp.xyz/window-night.webp"],
+      "sameAs": "https://github.com/Jeff-Kazzee/lala",
+      "license": "https://github.com/Jeff-Kazzee/lala/blob/main/LICENSE",
+      "downloadUrl": "https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1",
+      "installUrl": "https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md",
+      "offers": {
+        "@type": "Offer",
+        "name": "Lala desktop app download",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1"
+      }
+    }
+  ]
+}

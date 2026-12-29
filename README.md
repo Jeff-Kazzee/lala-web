@@ -1,6 +1,6 @@
 # Lala 拉拉
 
-[Live website](https://justlalaapp.xyz/) · [here.now preview](https://graceful-cairn-pp3z.here.now/) · [Lala desktop app](https://github.com/Jeff-Kazzee/lala)
+[Live website](https://justlalaapp.xyz/) · [Lala desktop app](https://github.com/Jeff-Kazzee/lala)
 
 [Blood Web](https://github.com/anomalyco/blood-web) renders a single paper theatre. Tear the ticket to try a session, or open the playbill during the show. The same stage holds every chapter.
 
@@ -42,7 +42,19 @@ Open http://127.0.0.1:8000/ at phone and desktop widths. Tear the ticket, tie th
 
 ## Publish
 
-Only publish the contents of dist to [here.now](https://here.now/docs). Use the existing site slug `graceful-cairn-pp3z` when publishing an update. The apex domain justlalaapp.xyz is mounted at the root, and www redirects to the apex. Keep the original here.now address live. Keep credentials and publisher state outside the published folder. There is no automatic deploy on push.
+Only publish the contents of dist to [here.now](https://here.now/docs). Use the existing site slug `graceful-cairn-pp3z` when publishing an update. The primary domain is `https://justlalaapp.xyz/`. The here.now address and www must redirect to that domain. Keep credentials and publisher state outside the published folder. There is no automatic deploy on push.
+
+## Link previews and search
+
+Blood writes the canonical link, Open Graph, X card and Schema.org data into the initial HTML. The sitemap lists one page. The hash links select scenes in that page. When the app version changes, update the downloads and `src/schema.json` together.
+
+Run the export only when changing the artwork. It uses the same offline Chromium setup as the tour test.
+
+```sh
+NODE_PATH="$PWD/.cache/browser/node_modules" node render-share.cjs
+```
+
+Check in the wide JPEG and both PNG icons in `assets`. The 1200×630 and 1080×1080 PNGs for posts stay in `.cache`. Use a new image URL if replacing the card so previously cached previews can refresh.
 
 ## Credits
 
@@ -50,4 +62,4 @@ Only publish the contents of dist to [here.now](https://here.now/docs). Use the 
 - The scenic illustrations, including the curtains, lake and finale, were made with OpenAI image generation. The puppet rig adapts Lala’s MIT-licensed wedding artwork. The interactive theatre format was inspired by [Meet Zhenya](https://www.aiartscruple.com/meet-zhenya).
 - Caveat by the Caveat Project Authors is bundled with its SIL Open Font License.
 - Alegreya and Alegreya Sans by Juan Pablo del Peral are bundled with their SIL Open Font Licenses in assets.
-- The invitation share image and static puppet poses are frames from this theatre.
+- The social cards use the stage, lettering and puppets from this theatre.

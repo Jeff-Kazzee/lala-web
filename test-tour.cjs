@@ -178,7 +178,8 @@ async function firstPaint(browser,width,height,{hash='',javaScriptEnabled=true,s
         assert.deepEqual(await measure(),initial,'late assets moved the ticket')
         const portrait=width/height<=4/5
         assert(requests.has(portrait?'/portrait.webp':'/curtain.webp'),'missing curtain')
-        for(const asset of [portrait?'/curtain.webp':'/portrait.webp','/stage.webp','/finale.webp','/lake.webp','/opening-moving.webp','/opening.webp','/window.webp','/window-night.webp','/lead.webp','/hooke.webp','/averroes.webp','/invitation.jpg']){
+        const card=new URL(await page.locator('meta[property="og:image"]').getAttribute('content'))
+        for(const asset of [card.pathname,portrait?'/curtain.webp':'/portrait.webp','/stage.webp','/finale.webp','/lake.webp','/opening-moving.webp','/opening.webp','/window.webp','/window-night.webp','/lead.webp','/hooke.webp','/averroes.webp','/invitation.jpg']){
           assert(!requests.has(asset),'unneeded ticket download '+asset)
         }
       } else if(scenario==='skip'){

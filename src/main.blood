@@ -45,7 +45,7 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
         v.p { v => v.class("kicker"); v.text("v0.1.1 · Prerelease") }
         v.h2 { v => v.text("Download Lala") }
         v.p { v =>
-            v.text("Install ")
+            v.text("Lala is free to download. Your AI provider may charge for usage. Install ")
             v.a("https://git-scm.com/downloads/") { v => v.text("Git") }
             v.text(" and ")
             v.a("https://pi.dev/") { v => v.text("Pi") }
@@ -92,20 +92,37 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std
     site.public_dir = "assets"
     site.emit_cf_headers = false
     site.emit_manifest = false
-    let head = web.Head.new("Lala 拉拉 · A desktop app for teams of AI agents")
-    head.description = "Step into a paper theatre, meet seventeen AI agents at a wedding and try a session in Lala. Download the app for Windows, macOS or Linux."
+    let head = web.Head.new("Lala · Open-source desktop app for AI coding agents")
+    head.description = "Give a team of AI coding agents one goal in your Git project. Follow their work and review changes with Lala on Windows, macOS or Linux."
     head.theme_color = "#900e12"
     head.canonical = site.canonical("/")
+    head.robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    head.meta("author","Jeff Kazzee")
+    head.meta("application-name","Lala")
     head.og = web.OgMeta {
         site_name: "Lala",
-        title: "Lala · A wedding on the lake",
-        description: head.description.clone(),
+        title: "Meet Lala, your AI coding crew",
+        description: "Tear your ticket to a wedding on the lake. Meet the crew and try a session in Lala, a desktop app for managing AI coding agents.",
         url: head.canonical.clone(),
-        image: site.canonical("/invitation.jpg"),
+        image: site.canonical("/lala-social.jpg"),
         image_type: "image/jpeg",
-        image_alt: "A paper ticket to Lala’s wedding on the lake between red velvet curtains.",
+        image_width: "1200",
+        image_height: "630",
+        image_alt: "Lala, your AI coding crew. Two paper puppets in boats tie a red thread into a heart on a lantern-lit stage.",
     }
+    head.meta_prop("og:image:secure_url",head.og.image)
+    head.twitter = web.TwitterMeta {
+        card: "summary_large_image",
+        title: head.og.title.clone(),
+        description: head.og.description.clone(),
+        image: head.og.image.clone(),
+        image_alt: head.og.image_alt.clone(),
+    }
+    head.meta("twitter:creator","@JeffKazzee")
+    head.favicon_png("/favicon-96.png","96x96")
     head.favicon_svg("/heart.svg")
+    head.apple_touch_icon("/apple-touch-icon.png")
+    head.add_json_ld(std.sys.Fs.read_text("src/schema.json")?)
     head.style(std.sys.Fs.read_text("style.css")?)
     head.style(entry_styles()?)
     head.style(std.sys.Fs.read_text("program.css")?)
@@ -118,6 +135,8 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std
     let v = web.View.new<web.NoMsg>()
     v.main_el { v =>
         v.attr("id","play")
+        // Keep the product heading available to screen readers across every act.
+        v.h1 { v => v.class("accessible-title"); v.text("Lala, a desktop app for AI coding agents") }
         theatre(play, ticket_script, mut v)
     }
     site.add_page("/", web.Document.from_view(move head, v))
