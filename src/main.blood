@@ -17,7 +17,7 @@ priv fn download(mut v: web.View<web.NoMsg>) {
 }
 
 priv fn brand(mut v: web.View<web.NoMsg>) {
-    v.a("#home") { v =>
+    v.a("#play") { v =>
         v.class("brand")
         v.img("/heart.svg", "") { v => v.attr("width", "39") }
         v.text("Lala")
@@ -100,6 +100,7 @@ priv fn tour(mut v: web.View<web.NoMsg>) {
         }
         v.div { v =>
             v.class("preview")
+            v.attr("id","window")
             v.input { v =>
                 v.attr("id", "day")
                 v.attr("name", "theme")
@@ -143,7 +144,7 @@ priv fn story(mut v: web.View<web.NoMsg>) {
     }
     v.footer { v =>
         brand(mut v)
-        v.a("https://github.com/Jeff-Kazzee/lala-web") { v => v.text("Website source") }
+        v.a("https://github.com/Jeff-Kazzee/lala-web/tree/story/lake-theatre") { v => v.text("Website source") }
         v.a("https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md") { v => v.text("Getting started") }
         download(mut v)
     }
@@ -224,11 +225,19 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     }
     head.favicon_svg("/heart.svg")
     head.stylesheet(site.add_asset("style.css", "style.css")?)
+    head.stylesheet(site.add_asset("play.css", "play.css")?)
+    head.module_script("/play.js")
     let v = web.View.new<web.NoMsg>()
     v.main_el { v =>
-        hero(mut v)
-        tour(mut v)
-        story(mut v)
+        v.div { v => v.attr("id","play") }
+        theatre(mut v)
+        v.div { v =>
+            v.attr("id","product")
+            hero(mut v)
+            tour(mut v)
+            story(mut v)
+            v.a("#play") { v => v.class("return"); v.text("← Back to the show") }
+        }
         panels(mut v)
     }
     site.add_page("/", web.Document.from_view(move head, v))

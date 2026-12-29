@@ -10,7 +10,8 @@ ids, targets, files, downloads = set(), set(), set(), []
 class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        assert tag != "script", "Expected static HTML"
+        if tag == "script":
+            assert values.get("type") == "module" and values.get("src") == "/play.js"
         if "id" in values:
             assert values["id"] not in ids, values["id"]
             ids.add(values["id"])
@@ -32,8 +33,11 @@ Page().feed((root / "index.html").read_text(encoding="utf-8"))
 assert not targets - ids, targets - ids
 assert {"home", "tour", "story", "downloads", "opening", "day", "night"} <= targets
 assert len(downloads) == 4 and {Path(url).suffix for url in downloads} == {".exe", ".dmg", ".rpm", ".deb"}
-css, = [name for name in files if name.endswith(".css")]
-files.update(re.findall(r"url\((/[^)]+)\)", (root / css[1:]).read_text()))
+assert {"play", "window", "program", "words", "guide"} <= targets
+assert "/play.js" in files
+files.update({"/puppets.js", "/puppets/brush.js", "/puppets/women.js"})
+for css in [name for name in files if name.endswith(".css")]:
+    files.update(re.findall(r"url\((/[^)]+)\)", (root / css[1:]).read_text()))
 for path in files:
     assert (root / path[1:]).stat().st_size > 0, path
 print(f"OK: {len(files)} local assets, {len(targets)} targets, four installers")

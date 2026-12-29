@@ -1,0 +1,245 @@
+namespace lala
+
+priv fn cue(action: str, label: str, mut v: web.View<web.NoMsg>) {
+    v.button { v =>
+        v.attr("data-cue", action)
+        v.text(label)
+    }
+}
+
+priv fn prop(name: str, mut v: web.View<web.NoMsg>) {
+    v.span { v => v.class(name); v.aria_hidden() }
+}
+
+priv fn ticket(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("drape left")
+        v.aria_hidden()
+    }
+    v.div { v =>
+        v.class("drape right")
+        v.aria_hidden()
+    }
+    v.button { v =>
+        v.class("invite")
+        v.attr("data-cue", "enter")
+        v.aria_label("Tear the ticket to enter Lala’s wedding on the lake")
+        v.span { v =>
+            v.class("ticket")
+            v.span { v =>
+                v.class("admit")
+                v.span { v => v.class("fine"); v.text("You’re invited") }
+                v.span { v =>
+                    v.class("logotype")
+                    v.text("Lala")
+                    v.img("/seal.svg", "拉拉") { v => v.attr("lang","zh") }
+                }
+                v.span { v => v.class("event"); v.text("A wedding on the lake") }
+            }
+            v.span { v =>
+                v.class("stub")
+                v.img("/heart.svg","") { v => v.attr("width","36") }
+                v.span { v => v.text("Admit one") }
+                v.small { v => v.text("№ 017") }
+            }
+        }
+        v.span { v =>
+            v.class("hint")
+            v.text("Tear your ticket")
+            v.svg("0 0 95 59") { v =>
+                v.svg_path("M2 49Q42 56 64 30Q73 15 60 20Q49 29 63 33Q83 37 89 4M77 13L89 3L93 18")
+            }
+        }
+    }
+}
+
+priv fn wish(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("wish")
+        v.label { v => v.attr("for","words"); v.text("Your wish for the brides") }
+        v.el("textarea") { v =>
+            v.attr("id","words")
+            v.attr("maxlength","60")
+            v.attr("autocomplete","off")
+            v.attr("rows","2")
+            v.text("May you always find your way back to each other.")
+        }
+        v.div { v =>
+            v.class("inks")
+            cue("red","Ruby",mut v)
+            cue("jade","Jade",mut v)
+            cue("gold","Gold",mut v)
+        }
+    }
+    cue("send","Send my wish →",mut v)
+}
+
+priv fn cast(look: str, who: str, mut v: web.View<web.NoMsg>) {
+    v.button { v =>
+        v.class("boat")
+        v.attr("data-cue",look)
+        v.canvas { v => v.attr("data-look",look); v.aria_hidden() }
+        prop("hull",mut v)
+        v.span { v => v.class("name"); v.text(who) }
+    }
+}
+
+priv fn script(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("player")
+        v.canvas { v => v.aria_hidden() }
+        prop("hull",mut v)
+    }
+    v.div { v =>
+        v.class("speech")
+        v.attr("aria-live","polite")
+        v.small { v => v.attr("id","act") }
+        v.h2 { v => v.attr("id","line"); v.attr("tabindex","-1") }
+        v.p { v => v.attr("id","aside") }
+    }
+    v.div { v =>
+        v.class("responses")
+        v.div { v =>
+            v.attr("data-step","hello")
+            cue("wedding","Who’s getting married?",mut v)
+            cue("app","I thought this was an app.",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","vows")
+            cue("join","Tie the red thread",mut v)
+            v.button { v => v.popover_target("opening"); v.text("Watch the ceremony") }
+        }
+        v.div { v =>
+            v.attr("data-step","tied")
+            cue("write","Write a wedding wish →",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","wish")
+            wish(mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","ask")
+            v.div { v =>
+                v.class("slip")
+                v.strong { v => v.text("Ask first") }
+                v.code { v => v.text("+ wish.txt") }
+                v.span { v => v.class("quote") }
+            }
+            cue("allow","Allow once",mut v)
+            cue("deny","Don’t allow",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","denied")
+            cue("edit","Change my wish",mut v)
+            cue("again","Ask me again",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","inspect")
+            cue("inspect","See evidence",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","review")
+            v.div { v =>
+                v.class("slip proof")
+                v.strong { v => v.text("Changes") }
+                v.code { v => v.text("+ wish.txt") }
+                v.span { v => v.class("quote") }
+                v.small { v => v.attr("id","evidence") }
+            }
+            cue("accept","Accept it",mut v)
+            cue("edit","Not yet",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","launch")
+            cue("release","Light the lantern ↑",mut v)
+        }
+        v.div { v =>
+            v.attr("data-step","end")
+            v.a("#window") { v => v.text("See Lala’s window →") }
+            download(mut v)
+            cue("restart","Play again",mut v)
+        }
+    }
+    v.div { v =>
+        v.class("cast")
+        cast("1","Petrel",mut v)
+        cast("2","Tern",mut v)
+        v.svg("0 0 800 120") { v =>
+            v.class("thread")
+            v.aria_hidden()
+            v.svg_path("M130 33 Q246 98 358 56 C398 39 402 4 380 14 C352 30 398 75 400 78 C421 61 452 18 423 13 C397 8 403 52 447 59 Q558 95 670 33")
+        }
+    }
+    v.button { v =>
+        v.class("lantern")
+        v.attr("data-cue","release")
+        v.aria_label("Release your lantern")
+        v.span { v => v.class("quote") }
+    }
+}
+
+priv fn theatre(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.attr("id","theatre")
+        v.attr("data-page","start")
+        v.hidden(true)
+        v.div { v => v.class("fireflies"); v.aria_hidden() }
+        v.div { v =>
+            v.class("play")
+            script(mut v)
+        }
+        ticket(mut v)
+        guide(mut v)
+        v.div { v =>
+            v.class("wings")
+            cue("back","← Back",mut v)
+            v.button { v =>
+                v.attr("data-cue","sound")
+                v.attr("aria-pressed","false")
+                icon("M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12", mut v)
+                v.span { v => v.text("Sound off") }
+            }
+            v.button { v => v.popover_target("guide"); v.text("Inside Lala") }
+            v.button { v => v.popover_target("program"); v.text("Menu") }
+            v.a("#home") { v => v.text("Skip to app ↗") }
+        }
+        v.div { v =>
+            v.attr("id","program")
+            v.popover()
+            close_button("program",mut v)
+            v.h2 { v => v.text("The playbill") }
+            cue("restart","I.   The invitation",mut v)
+            cue("meet","II.   Seventeen brides",mut v)
+            cue("edit","III.   Try a session",mut v)
+            v.a("#tour") { v => v.text("Inside the app ↗") }
+            v.a("#story") { v => v.text("The true story ↗") }
+            v.a("https://github.com/Jeff-Kazzee/lala") { v => v.text("GitHub ↗") }
+            download(mut v)
+        }
+    }
+}
+
+priv fn guide(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.attr("id","guide")
+        v.popover()
+        v.attr("role","dialog")
+        v.aria_label("Inside Lala")
+        close_button("guide",mut v)
+        v.h2 { v => v.text("Inside Lala") }
+        v.div { v =>
+            v.class("places")
+            cue("crew","Crew",mut v)
+            cue("inbox","Inbox",mut v)
+            cue("files","Files",mut v)
+            cue("decision","Review",mut v)
+        }
+        v.p { v => v.attr("id","explain"); v.attr("aria-live","polite") }
+        v.div { v =>
+            v.class("frame")
+            v.img("/window.webp","Lala checking a tide clock project.") { v => v.attr("loading","lazy") }
+            prop("spot",mut v)
+        }
+        v.button { v => v.popover_target("guide"); v.text("← Back to the show") }
+    }
+}
