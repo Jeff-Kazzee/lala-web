@@ -1,20 +1,30 @@
 // This small part of the show runs before the ticket is painted. It owns
 // gestures and audio throughout, even if a puppet module takes a while.
 (() => {
-  const root = document.currentScript.parentElement
+  const stage = document.currentScript.parentElement
   const moduleURL = document.currentScript.dataset.play
-  const app = () => /^#(home|tour|story|window)$/.test(location.hash)
-  let enter, pending, drag, sound, muted = true
+  const chapter = () => /^#(home|tour|story|window)$/.test(location.hash) ? location.hash.slice(1) : ''
+  let show, pending, chapterButton, drag, sound, muted = true
 
   function setView() {
-    root.dataset.ticket = !app()
-    if (app() && pending) {
+    const leaf = chapter()
+    if (leaf && pending) {
       pending.removeAttribute('aria-busy')
       pending = null
     }
+    // A direct chapter link needs no curtain. Once seen, keep it for transitions.
+    if (!leaf) stage.dataset.ticket = 'true'
+    stage.dataset.chapter = leaf
+    if (show) show.route(leaf)
+    else stage.dataset.page = leaf ? 'book' : 'start'
   }
   setView()
-  window.addEventListener('hashchange', setView)
+  window.addEventListener('hashchange', () => {
+    chapterButton?.removeAttribute('aria-busy')
+    chapterButton = null
+    stage.querySelectorAll('[popover]:popover-open').forEach(panel=>panel.hidePopover())
+    setView()
+  })
 
   // Short paper, wood and bell effects, enabled only by the sound control.
   function foley(kind) {
@@ -45,12 +55,11 @@
   }
 
   function tear(ticket) {
-    const stage = ticket.closest('#theatre')
-    if (app() || pending || stage.dataset.page !== 'start') return
+    if (chapter() || pending || stage.dataset.page !== 'start') return
     if (stage.hasAttribute('data-failed')) {
       location.reload()
-    } else if (enter) {
-      enter()
+    } else if (show) {
+      show.perform('enter')
     } else {
       pending = ticket
       ticket.setAttribute('aria-busy','true')
@@ -77,14 +86,24 @@
     }
   }
 
-  root.addEventListener('click', e => {
+  stage.addEventListener('click', e => {
     const button = e.target.closest('[data-cue]')
-    if (!button) return
+    if (!button) {
+      const link = e.target.closest('#program a')
+      if (link) link.closest('#program').hidePopover()
+      return
+    }
+    // A visitor can follow a direct chapter link before the rig is ready.
+    if (!show && !stage.hasAttribute('data-failed') && button.closest('.leaf')) {
+      chapterButton?.removeAttribute('aria-busy')
+      chapterButton = button
+      button.setAttribute('aria-busy','true')
+    }
     if (button.dataset.cue === 'enter') tear(button)
     if (button.dataset.cue === 'sound') toggleSound(button)
   })
 
-  root.addEventListener('pointerdown', e => {
+  stage.addEventListener('pointerdown', e => {
     const ticket = e.target.closest('.invite')
     if (!ticket || e.button !== 0 || drag || pending) return
     drag = {ticket, id:e.pointerId, x:e.clientX, y:e.clientY}
@@ -95,7 +114,7 @@
     drag.ticket.style.removeProperty('--pull')
     drag = null
   }
-  root.addEventListener('pointermove', e => {
+  stage.addEventListener('pointermove', e => {
     if (drag?.id !== e.pointerId) return
     const {ticket,x,y} = drag
     const pull = Math.min(1, Math.hypot(x-e.clientX,y-e.clientY)/80)
@@ -106,28 +125,34 @@
     }
   })
   for (const event of ['pointerup','pointercancel','lostpointercapture']) {
-    root.addEventListener(event, release)
+    stage.addEventListener(event, release)
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    const stage = root.querySelector('#theatre')
     try {
       const {start} = await import(moduleURL)
-      enter = start(foley)
-      window.removeEventListener('hashchange', setView)
+      show = start(foley)
+      setView()
     } catch (error) {
       stage.dataset.failed = 'true'
       const ticket = stage.querySelector('.invite')
       ticket.setAttribute('aria-label','The show couldn’t load. Retry or skip to the app.')
       ticket.removeAttribute('aria-busy')
       pending = null
+      chapterButton?.removeAttribute('aria-busy')
+      chapterButton = null
       console.error('Could not load the show',error)
       return
+    }
+    if (chapterButton) {
+      chapterButton.removeAttribute('aria-busy')
+      if (chapterButton.offsetWidth) show.perform(chapterButton.dataset.cue)
+      chapterButton = null
     }
     if (pending) {
       pending.removeAttribute('aria-busy')
       pending = null
-      if (!app()) enter()
+      if (!chapter()) show.perform('enter')
     }
   })
 })()

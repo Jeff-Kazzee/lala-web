@@ -180,11 +180,16 @@ priv fn script(mut v: web.View<web.NoMsg>) {
     }
 }
 
-priv fn theatre(mut v: web.View<web.NoMsg>) {
+priv fn theatre(play: str, ticket_script: str, mut v: web.View<web.NoMsg>) {
     v.div { v =>
         v.attr("id","theatre")
-        v.attr("data-page","start")
-        v.hidden(true)
+        // The same program and download controls work without JavaScript.
+        v.attr("data-page","book")
+        v.el("script") { v =>
+            v.attr("data-play", play)
+            // Only this repository’s static script goes through raw_trusted.
+            v.raw_html(web.SafeHtml.raw_trusted(ticket_script.clone()))
+        }
         v.div { v => v.class("fireflies"); v.aria_hidden() }
         v.div { v =>
             v.class("play")
@@ -192,57 +197,42 @@ priv fn theatre(mut v: web.View<web.NoMsg>) {
             script(mut v)
         }
         ticket(mut v)
-        guide(mut v)
+        program(mut v)
         v.div { v =>
             v.class("wings")
             cue("back","← Back",mut v)
+            v.a("#home") { v => v.class("plain"); v.text("Lala") }
+            v.a("#tour") { v => v.class("plain"); v.text("Inside the app") }
+            v.a("#story") { v => v.class("plain"); v.text("True story") }
+            v.a("#play") { v => v.class("return"); v.text("← Back to the show") }
             v.button { v =>
                 v.attr("data-cue","sound")
                 v.attr("aria-pressed","false")
                 icon("M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12", mut v)
                 v.span { v => v.text("Sound off") }
             }
-            v.button { v => v.popover_target("guide"); v.text("Inside Lala") }
+            v.a("#tour") { v => v.class("inside"); v.text("Inside Lala") }
             v.button { v => v.popover_target("program"); v.text("Menu") }
-            v.a("#home") { v => v.text("Skip to app ↗") }
+            v.a("#home") { v => v.class("skip"); v.text("Skip to app →") }
         }
         v.div { v =>
             v.attr("id","program")
             v.popover()
+            v.attr("role","dialog")
+            v.aria_label("The playbill")
             close_button("program",mut v)
             v.h2 { v => v.text("The playbill") }
             cue("restart","I.   The invitation",mut v)
             cue("meet","II.   Seventeen brides",mut v)
             cue("edit","III.   Try a session",mut v)
-            v.a("#tour") { v => v.text("Inside the app ↗") }
-            v.a("#story") { v => v.text("The true story ↗") }
+            v.a("#home") { v => v.text("Meet Lala") }
+            v.a("#tour") { v => v.text("Inside the app") }
+            v.a("#story") { v => v.text("The true story") }
+            v.a("https://github.com/Jeff-Kazzee/lala/tree/main/docs") { v => v.text("Docs ↗") }
             v.a("https://github.com/Jeff-Kazzee/lala") { v => v.text("GitHub ↗") }
+            v.a("https://github.com/Jeff-Kazzee/lala-web/tree/story/lake-theatre") { v => v.text("Website source ↗") }
             download(mut v)
         }
-    }
-}
-
-priv fn guide(mut v: web.View<web.NoMsg>) {
-    v.div { v =>
-        v.attr("id","guide")
-        v.popover()
-        v.attr("role","dialog")
-        v.aria_label("Inside Lala")
-        close_button("guide",mut v)
-        v.h2 { v => v.text("Inside Lala") }
-        v.div { v =>
-            v.class("places")
-            cue("crew","Crew",mut v)
-            cue("inbox","Inbox",mut v)
-            cue("files","Files",mut v)
-            cue("decision","Review",mut v)
-        }
-        v.p { v => v.attr("id","explain"); v.attr("aria-live","polite") }
-        v.div { v =>
-            v.class("frame")
-            v.img("/window.webp","Lala checking a tide clock project.") { v => v.attr("loading","lazy") }
-            prop("spot",mut v)
-        }
-        v.button { v => v.popover_target("guide"); v.text("← Back to the show") }
+        panels(mut v)
     }
 }

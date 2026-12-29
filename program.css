@@ -1,0 +1,230 @@
+/* Each link replaces just the actors and the sign on the lake. */
+#theatre:not([data-page=book]) #product,#theatre[data-page=book] .invite,
+#theatre[data-chapter] .plain,#theatre:not([data-chapter]) .wings [popovertarget]{display:none}
+/* Keep navigation clear of the scroll area even with a short or zoomed screen. */
+#theatre[data-page=book]{display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr)}
+#theatre[data-page=book] .wings{position:relative;grid-area:2/1;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#theatre:not([data-chapter]) .wings{justify-content:center}
+#theatre[data-chapter=home] #home,
+#theatre[data-chapter=story] #story,
+#theatre:is([data-chapter=tour],[data-chapter=window]) #tour,
+#theatre:not([data-chapter]) #product:not(:has(:target)) #home,
+#theatre:not([data-chapter]) .leaf:is(:target,:has(:target)){display:grid}
+#product{grid-area:1/1;height:100%;position:relative;min-height:0}
+.leaf{
+  position:relative;height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  display:none;grid-template-columns:44% 53%;grid-template-rows:1fr auto auto 1fr;column-gap:3%;
+  justify-items:center;align-items:center;padding:12dvh 11% 2dvh 9%;scroll-padding-block:12dvh;
+}
+.leaf:focus{outline:none}
+.leaf .note{
+  width:min(100%,580px);padding:clamp(23px,2.3vw,42px);
+  color:var(--ink);transform-origin:50% -200px;
+}
+.note h1{display:flex;align-items:center;justify-content:center;margin:.035em 0 .11em;
+  color:var(--wine);font:500 clamp(66px,min(7vw,12dvh),130px)/.96 TicketSerif,Georgia,serif;letter-spacing:-.055em}
+.note h2{font:600 clamp(31px,min(3.25vw,5.8dvh),60px)/1.04 Caveat,cursive;
+  letter-spacing:-.018em;color:var(--wine);margin:.2em auto .36em}
+.note p,.note>a,.note .watch{font-size:clamp(17px,min(1.52vw,2.75dvh),25px);line-height:1.26;text-wrap:pretty}
+.note p{max-width:38ch;margin-inline:auto}
+.note p+p{margin-top:.65em}
+.note>a{display:inline-block;margin-top:.8em;color:var(--wine);font-weight:bold}
+.choices{
+  grid-column:2;grid-row:3;display:flex;align-items:center;flex-wrap:wrap;
+  justify-content:center;gap:14px;margin-top:clamp(16px,3dvh,38px)
+}
+.choices :is(a,button){font-size:clamp(21px,min(1.9vw,3.6dvh),32px);padding:.44em .9em}
+.choices>:first-child{rotate:-1.5deg}
+.choices>:nth-child(2){rotate:1.3deg}
+.choices small{width:100%;text-align:center;font-weight:700;font-size:clamp(15px,1.1vw,21px);
+  color:#6c2c19;letter-spacing:.06em;text-shadow:1px 1px #fff4cc}
+.host img,.host canvas{aspect-ratio:3/4;width:100%;filter:drop-shadow(5px 6px 2px #59220542)}
+#theatre:not([data-ready]) :is(.host,.bride) canvas,#theatre[data-ready] :is(.host,.bride) img{display:none}
+#story{grid-template-columns:47% 50%;padding-inline:9%}
+#story .note{padding-inline:clamp(17px,2.1vw,40px)}
+#story .note>a,#story .watch{display:inline-flex;align-items:center;gap:.23em;
+  margin:.94em .42em 0;color:var(--wine);font-size:clamp(15px,1.25vw,21px);font-weight:700}
+#story .watch svg{fill:currentColor}
+#story .watch:hover,#story .note>a:hover{color:#cb321d}
+#theatre:is(:not([data-chapter]),[data-failed]) :is(#beat-count,#story .choices button,.places),
+#theatre[data-chapter]:not([data-ready],[data-failed]) :is(.beat+.beat,[data-cue=earlier],#story .choices a){display:none}
+#theatre:is(:not([data-chapter]),[data-failed]) .beat+.beat{margin-top:1.1em}
+.leaf [aria-busy=true]{cursor:progress;opacity:.8}
+.duet{position:relative;grid-area:2/1/4/2;width:min(100%,72dvh);
+  display:flex;justify-content:space-between;padding-inline:5%;margin-top:14dvh}
+.bride{position:relative;width:38%;transition:transform .85s cubic-bezier(.25,.65,.25,1)}
+.bride:before{content:"";position:absolute;bottom:99.9%;height:100vh;left:27.27%;width:38.3%;
+  border-inline:1px solid #41221688;pointer-events:none}
+.bride :is(img,canvas){display:block;width:100%;aspect-ratio:3/4;filter:drop-shadow(4px 5px 2px #59220545)}
+.bride:nth-child(2) :is(img,canvas){transform:scaleX(-1)}
+.bride:nth-child(2):before{left:34.43%}
+.bride-name{position:absolute;top:107%;left:50%;translate:-50%;
+  background:var(--paper);border:1px solid var(--wine);box-shadow:2px 3px #62271540;
+  color:#762015;font:600 clamp(20px,2.05vw,33px)/1.15 Caveat,cursive;rotate:-2deg;padding:.15em .7em}
+.bride:nth-child(2) .bride-name{rotate:2deg}
+.silk{position:absolute;left:0;top:31%;width:100%;height:auto;color:#ce1914;stroke-width:5;
+  filter:drop-shadow(0 1px 1px #ffdf76);stroke-dasharray:660;transition:stroke-dashoffset .9s}
+[data-beat="1"] .silk{stroke-dashoffset:557}
+[data-beat="2"] .silk{stroke-dashoffset:0}
+[data-beat="3"] .silk{stroke-dashoffset:-660}
+[data-beat="2"] .bride:first-child{transform:translateX(8%)}
+[data-beat="2"] .bride:nth-child(2){transform:translateX(-8%)}
+[data-beat="3"] .bride:first-child{transform:translateY(-12%) scale(.88)}
+[data-beat="3"] .bride:nth-child(2){transform:translateY(4%)}
+#window{position:relative;grid-area:2/1/4/2;width:100%;text-align:center}
+#window:before{content:"";position:absolute;width:74%;height:100vh;bottom:calc(100% - 30px);left:13%;
+  border-inline:1px solid #57281d88;pointer-events:none;z-index:-1}
+#tour{grid-template-columns:57% 40%;padding-inline:8%}
+#window{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;max-width:1150px;rotate:-1deg}
+#window input{position:absolute;opacity:0;width:1px;height:1px}
+#window label,.places button{font-size:clamp(16px,1.18vw,21px);font-weight:700;line-height:1.1;
+  padding:.65em .83em;color:var(--wine);border:1px solid var(--border);background:#fff2cd;cursor:pointer}
+#window label{min-width:5em;z-index:1;border-bottom:none;border-radius:6px 6px 0 0}
+#window input:focus-visible+label{outline:3px solid #027574;outline-offset:3px}
+#window input:checked+label,.places button[aria-pressed=true]{color:var(--paper);background:var(--wine)}
+.frame{position:relative;overflow:hidden;width:100%;aspect-ratio:1800/1092;
+  background:var(--paper);border:3px solid #ffefc9;outline:2px solid var(--wine);box-shadow:6px 8px #69231d48}
+.picture{position:absolute;inset:0;transform-origin:0 0;transition:transform .66s cubic-bezier(.22,.67,.22,1)}
+.picture img{width:100%;height:100%;object-fit:cover}
+.frame :is(.expand,[data-cue=overview]){position:absolute;color:var(--paper);
+  background:var(--wine);border:1px solid var(--paper);box-shadow:0 1px 5px #34170555}
+.frame .expand{right:6px;bottom:6px;border-radius:100%;padding:8px;display:grid;place-items:center;
+  width:40px;height:40px;cursor:zoom-in}
+.frame [data-cue=overview]{top:6px;left:6px;border-radius:99px;min-height:35px;
+  font-size:clamp(14px,1.14vw,20px);font-weight:700;padding:4px .85em}
+.frame [data-pin]{position:absolute;translate:-50% -50%;width:44px;height:44px;
+  display:grid;place-items:center;cursor:zoom-in;border-radius:50%}
+.frame [data-pin]:before,.frame [data-pin]:after{content:"";position:absolute;border-radius:50%}
+.frame [data-pin]:before{width:17px;height:17px;background:#b62c1d;
+  border:3px solid #fff0c8;box-shadow:0 0 0 1px #712012,0 2px 5px #2e09095c}
+.frame [data-pin]:after{width:23px;height:23px;border:2px solid #eb5142}
+.frame [data-pin]:hover:before{scale:1.22}
+#theatre .frame button:focus-visible{outline-offset:0}
+#night:checked~.frame .day,#night:not(:checked)~.frame .night,
+#product:has(#night:checked) .light,#product:not(:has(#night:checked)) .dark{display:none}
+#enlarge{width:min(97vw,142dvh,1800px);overflow:visible}
+.magnifier{overflow:auto;max-height:86dvh;overscroll-behavior:contain}
+#enlarge img{width:100%;aspect-ratio:1800/1092}
+#theatre:not([data-ready]) :is(.spot,[data-pin],[data-cue=overview]){display:none}
+.spot{position:absolute;border:1px solid #ba2310;box-shadow:0 0 0 1600px #20161054;
+  pointer-events:none;border-radius:3px}
+.places{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:1.05em}
+.places button{padding:.55em .7em;min-height:38px;border-radius:3px}
+.places button:hover{outline:1px solid var(--border);outline-offset:2px}
+#tour .note{padding-inline:clamp(14px,1.8vw,32px)}
+#tour .choices :is(a,button){font-size:clamp(19px,1.7vw,28px);padding:.54em .75em}
+#tour .choices{column-gap:10px}
+#tour #explain{min-height:4.9em}
+@media(prefers-reduced-motion:no-preference){
+  .leaf .note{animation:lower-note .5s cubic-bezier(.2,.75,.25,1)}
+  .leaf .choices{animation:lower-note .38s .08s ease-out backwards}
+  #window{animation:lower-note .46s .06s ease-out backwards}
+  .bride{animation:rock 4s ease-in-out infinite}
+  .bride:nth-child(2){animation-delay:-1.6s}
+  .beat{animation:lower-note .42s ease-out}
+  .frame [data-pin]:after{animation:ping 2.2s ease-out infinite}
+  .picture :is(.day,.night) img{animation:develop .45s ease-out}
+  @keyframes develop{from{opacity:.64}}
+  @keyframes ping{from{scale:.73}to{scale:1.86;opacity:0}}
+  @keyframes lower-note{from{translate:0 -28px;opacity:0}}
+}
+@media(max-aspect-ratio:1/1),(max-width:790px) and (min-height:560px){
+  #theatre #product .leaf{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;
+    padding:11dvh 9vw 1.8dvh;gap:2.4dvh;align-items:center}
+  .leaf .note,.leaf .choices,#window{grid-column:1}
+  .leaf .note{grid-row:1;width:min(100%,610px);padding:20px}
+  .leaf .host,#window,.duet{grid-row:2}
+  .duet{width:min(95%,49dvh);margin:0 0 48px}
+  .bride-name{font-size:clamp(20px,2.9dvh,28px)}
+  .leaf .host{position:relative;translate:0;bottom:0;left:0;width:min(26dvh,45vw);--actor:min(26dvh,45vw)}
+  #window{max-width:min(620px,56dvh)}
+  #window:before{display:none}
+  .leaf .choices{grid-row:3;margin:0}
+  .note h1{font-size:clamp(54px,8.8dvh,96px)}
+  .note h2{font-size:clamp(29px,4.3dvh,44px)}
+  .note p,.note>a,.note .watch{font-size:clamp(17px,2.2dvh,21px)}
+  #tour #explain{min-height:3.8em}
+  .places{margin-top:14px}
+  #window label{font-size:16px;padding:10px}
+}
+@media(max-width:600px){
+  #theatre #product .leaf{padding:10dvh 7vw 12px;gap:1.6dvh}
+  .leaf .note{padding:17px 18px}
+  .leaf .choices{gap:10px}
+  .leaf .choices :is(button,a),#tour .choices :is(button,a){font-size:21px;padding:.48em .72em;min-height:43px}
+  #tour .choices :is(a,button){font-size:19px}
+  .choices small{font-size:15px}
+  .note p,.note>a,.note .watch{font-size:17px;line-height:1.2}
+  .places button{font-size:16px;padding:8px}
+  .places{gap:4px}
+  #tour .note{padding-inline:12px}
+  #story .note>a,#story .watch{margin:.75em .25em 0}
+  .duet{width:min(100%,55dvh);margin-bottom:42px}
+  #story .choices :is(button,a){font-size:19px;padding:.52em .7em}
+  .frame .expand{width:34px;height:34px;padding:6px}
+  .frame [data-cue=overview]{min-height:30px;top:3px;left:3px}
+  .frame [data-pin]:before{width:14px;height:14px}
+  #enlarge{width:92vw}
+  #enlarge img{max-width:none;width:min(235vw,1280px)}
+  #enlarge .close{right:-9px;top:-16px;box-shadow:0 2px 6px #41090965}
+}
+@media(max-height:680px){
+  #theatre #product .leaf{padding-block:8dvh 10px;gap:10px}
+  .leaf .note{padding:14px 16px}
+  .note h1{font-size:54px}
+  .note h2{font-size:28px}
+  .note p,.note>a,.note .watch{font-size:16px;line-height:1.14}
+  .leaf .choices :is(button,a),#tour .choices :is(button,a){font-size:19px;min-height:40px}
+  .leaf .choices{gap:8px}
+  .places{margin-top:9px}
+  .places button{font-size:15px;min-height:34px;padding:7px}
+  #tour #explain{min-height:0}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #theatre #product .leaf{padding:5dvh 8vw 9px;column-gap:3%}
+  .note .kicker{font-size:11px}
+  .note h1{font-size:44px}
+  .note h2{font-size:25px;margin:.06em 0 .16em}
+  .note p,.note>a,.note .watch{font-size:15px;line-height:1.08}
+  .note p+p,.note>a{margin-top:.35em}
+  .leaf .choices{margin-top:4px;gap:6px}
+  .leaf .choices :is(a,button),#tour .choices :is(a,button){font-size:17px;padding:8px 12px}
+  .leaf .choices small{font-size:13px}
+  #tour{grid-template-columns:50% 47%}
+  .places button{font-size:13px;min-height:28px;padding:5px}
+  #tour .note{padding-inline:11px}
+  #story .note>a,#story .watch{font-size:14px;margin:.38em .3em 0}
+  .duet{margin-top:5dvh}
+  .bride-name{font-size:18px}
+  .leaf .choices .primary svg{display:none}
+}
+
+@media(max-width:375px),(max-height:620px) and (orientation:portrait){
+  #theatre #product .leaf{gap:7px;padding:9dvh 5.7vw 9px}
+  .leaf .choices{gap:7px}
+  .leaf .choices .primary svg{display:none}
+  .leaf .choices :is(button,a),#tour .choices :is(button,a),#story .choices :is(button,a){
+    font-size:18px;padding:8px 12px;min-height:39px}
+  #story .note>a,#story .watch{font-size:14px;margin:.52em .25em 0}
+  .leaf .host{width:min(40vw,22dvh);--actor:min(40vw,22dvh)}
+  .duet{width:min(98%,46dvh);margin-bottom:39px}
+  #story .choices{flex-wrap:nowrap}
+  #story .choices :is(button,a){padding-inline:10px}
+  .bride-name{font-size:18px}
+  #window label{font-size:15px;padding:7px}
+  #window{max-width:47dvh}
+  .note .kicker{font-size:12px}
+  .note h2{margin:.12em auto .24em}
+}
+@media(max-width:650px) and (max-height:400px) and (orientation:landscape){
+  #theatre #product .leaf{padding:4dvh 7vw 4px;gap:1px 2%;grid-template-columns:43% 55%}
+  #story .note,#tour .note,.leaf .note{padding:11px 12px}
+  #story .note>a,#story .watch{font-size:13px;margin:.35em .15em 0}
+  #theatre .leaf .choices :is(button,a){font-size:16px;padding:7px 9px;min-height:34px}
+  .leaf .choices{gap:4px;margin-top:3px}
+  .note h2{font-size:23px}
+  #theatre .note p{font-size:14px}
+}
+@media(max-width:340px) and (orientation:portrait){
+  #window{max-width:43dvh}
+}

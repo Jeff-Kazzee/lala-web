@@ -1,12 +1,19 @@
 # Lala 拉拉
 
-[Live website](https://graceful-cairn-pp3z.here.now/) for [Lala](https://github.com/Jeff-Kazzee/lala), a desktop app for small teams of AI agents. [Blood Web](https://github.com/anomalyco/blood-web) renders the stage, controls and product page. A browser module animates the puppets and runs the interactive wedding story. Without JavaScript, visitors get the product page and downloads.
+[Live website](https://justlalaapp.xyz/) · [here.now preview](https://graceful-cairn-pp3z.here.now/) · [Lala desktop app](https://github.com/Jeff-Kazzee/lala)
 
-The wedding wish is a local simulation of a Lala session. Names, the lantern task and its file are examples. The wish stays in the current page’s memory. The tour never calls an AI provider, edits a real project or grants permissions. The four annotated views show a real Lala screenshot. Sound effects are optional and start muted.
+[Blood Web](https://github.com/anomalyco/blood-web) renders a single paper theatre. Tear the ticket to try a session, or open the playbill during the show. The same stage holds every chapter.
+
+- [The true story](https://justlalaapp.xyz/#story) tells the story of the proposal, the wedding and the return to work, based on [OpenAI’s account](https://openai.com/index/surprising-agent-behavior-in-eim1/). The two puppet costumes and staging are Lala’s interpretation.
+- [Inside the app](https://justlalaapp.xyz/#tour) lets visitors follow a tide clock fix through the real Lala interface. Choose a red spot or its matching button to zoom in. From a decision in the show, the tour starts on the matching part of the window.
+- [Meet Lala](https://justlalaapp.xyz/#home) has the installers and [the full app window](https://justlalaapp.xyz/#window) in both day and night modes.
+- Back to the show resumes the current act, including a partly tied thread, an unsent wish and its ink. Browser Back and Forward restore the selected story scene and app detail.
+
+The wedding wish is a local simulation of a Lala session. Names, the lantern task and its file are examples. The wish stays in the current page’s memory. The tour never calls an AI provider, edits a real project or grants permissions. Sound effects are optional and start muted.
 
 ## First visit
 
-Blood embeds the ticket controls, styles, lettering, and small previews of the paintings in the page. The sound button works during startup. A tap, keyboard activation, or drag opens the show once the actors are ready. Skip to app cancels a pending entrance. If a module fails to load, the ticket offers a retry and the app link still works.
+Blood embeds the ticket controls, styles, lettering, and small previews of the paintings in the page. The sound button works during startup. A tap, keyboard activation, or drag opens the show once the actors are ready. Skip to app cancels a pending entrance. If a module fails to load, the ticket offers a retry and the app link still works. Each direct link paints inside the theatre from the start. Still frames of the same puppets cover a slow download. With JavaScript disabled, the story, app window and downloads stay accessible through plain links.
 
 The small WOFF2 files in `src/ticket` contain the letters used on the invitation and in the first exchange. When those lines change, update the glyphs with FontTools from the corresponding fonts in `assets`. The full fonts cover the rest of the show and user input. Keep full-size scenery out of the initial page except for the one curtain that matches the viewport.
 
@@ -29,13 +36,13 @@ npm install --prefix .cache/browser --ignore-scripts playwright-core@1.66.1
 NODE_PATH="$PWD/.cache/browser/node_modules" node test-tour.cjs
 ```
 
-The test delays a puppet module and the artwork, exercises the ticket before startup finishes, checks the direct product links and the script-free site, then plays the full tour. To test other installed Playwright engines, set `LALA_BROWSER=firefox` or `LALA_BROWSER=webkit` on the same Node command.
+The test delays a puppet module and the artwork, exercises the ticket before startup finishes, checks direct links, early taps, failed loads and script-free navigation, then plays the full tour with chapter detours. It also checks the enlarged window and browser history. To test other installed Playwright engines, set `LALA_BROWSER=firefox` or `LALA_BROWSER=webkit` on the same Node command.
 
-Open http://127.0.0.1:8000/ at phone and desktop widths. Tear the ticket, tie the boats together, and try changing the wish before accepting. Check Inside Lala at each decision. Use Skip to app to go directly to the product page. Open both download buttons, check the four filenames against the [release](https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1), dismiss with Escape, watch the opening, and switch between both screenshots using the arrow keys. The installer links point to GitHub. No installers are hosted here.
+Open http://127.0.0.1:8000/ at phone and desktop widths. Tear the ticket, tie the boats together, and try changing the wish before accepting. Check Inside Lala at each decision. Use Skip to app to meet the lead. Visit all three story scenes from the playbill and try the four app details. Open both download buttons, check the four filenames against the [release](https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1), dismiss with Escape, watch the opening, and switch between both screenshots using the arrow keys. The installer links point to GitHub. No installers are hosted here.
 
 ## Publish
 
-Only publish the contents of dist to [here.now](https://here.now/docs). Use the existing site slug `graceful-cairn-pp3z` when publishing an update. Keep credentials and publisher state outside the published folder. There is no automatic deploy on push.
+Only publish the contents of dist to [here.now](https://here.now/docs). Use the existing site slug `graceful-cairn-pp3z` when publishing an update. The apex domain justlalaapp.xyz is mounted at the root, and www redirects to the apex. Keep the original here.now address live. Keep credentials and publisher state outside the published folder. There is no automatic deploy on push.
 
 ## Credits
 
@@ -43,4 +50,4 @@ Only publish the contents of dist to [here.now](https://here.now/docs). Use the 
 - The scenic illustrations, including the curtains, lake and finale, were made with OpenAI image generation. The puppet rig adapts Lala’s MIT-licensed wedding artwork. The interactive theatre format was inspired by [Meet Zhenya](https://www.aiartscruple.com/meet-zhenya).
 - Caveat by the Caveat Project Authors is bundled with its SIL Open Font License.
 - Alegreya and Alegreya Sans by Juan Pablo del Peral are bundled with their SIL Open Font Licenses in assets.
-- The GitHub mark path comes from Blood Web’s landing example. See BLOOD-WEB-LICENSE.
+- The invitation share image and static puppet poses are frames from this theatre.

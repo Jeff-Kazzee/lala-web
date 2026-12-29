@@ -16,140 +16,6 @@ priv fn download(mut v: web.View<web.NoMsg>) {
     }
 }
 
-priv fn brand(mut v: web.View<web.NoMsg>) {
-    v.a("#play") { v =>
-        v.class("brand")
-        v.img("/heart.svg", "") { v => v.attr("width", "39"); v.attr("loading","lazy") }
-        v.text("Lala")
-    }
-}
-
-priv fn hero(mut v: web.View<web.NoMsg>) {
-    v.div { v =>
-        v.class("hero")
-        v.attr("id", "home")
-        v.header { v =>
-            brand(mut v)
-            v.nav { v =>
-                v.a("#tour") { v => v.text("How it works") }
-                v.a("#story") { v => v.text("The wedding") }
-                v.a("https://github.com/Jeff-Kazzee/lala/tree/main/docs") { v =>
-                    v.text("Docs")
-                    icon("M5 19 19 5M6 5h13v13", mut v)
-                }
-            }
-            v.a("https://github.com/Jeff-Kazzee/lala") { v =>
-                v.class("github")
-                v.svg("0 0 16 16") { v =>
-                    v.aria_hidden()
-                    v.svg_path("M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z")
-                }
-                v.text("GitHub")
-            }
-        }
-        v.div { v =>
-            v.class("intro")
-            v.h1 { v =>
-                v.text("Lala")
-                v.img("/seal.svg", "拉拉") { v => v.attr("lang", "zh"); v.attr("loading","lazy") }
-            }
-            v.p { v =>
-                v.class("tagline")
-                v.text("A quiet desktop app for small teams of AI agents.")
-            }
-            v.div { v =>
-                v.class("actions")
-                download(mut v)
-                v.button { v =>
-                    v.class("watch")
-                    v.popover_target("opening")
-                    icon("M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4z", mut v)
-                    v.text("Watch the opening")
-                }
-            }
-            v.p { v =>
-                v.class("systems")
-                v.text("Windows")
-                v.span { v => v.text("·") }
-                v.text("macOS")
-                v.span { v => v.text("·") }
-                v.text("Linux")
-            }
-        }
-    }
-}
-
-priv fn step(number: str, title: str, copy: str, mut v: web.View<web.NoMsg>) {
-    v.article { v =>
-        v.span { v => v.text(number) }
-        v.h3 { v => v.text(title) }
-        v.p { v => v.text(copy) }
-    }
-}
-
-priv fn tour(mut v: web.View<web.NoMsg>) {
-    v.section { v =>
-        v.attr("id", "tour")
-        v.p { v => v.class("kicker"); v.text("How it works") }
-        v.h2 { v => v.text("One goal, one small crew.") }
-        v.div { v =>
-            v.class("steps")
-            step("01", "Talk to the lead", "Start with a Git project that has at least one commit. Tell the lead your goal and she’ll open a separate branch.", mut v)
-            step("02", "Follow the boats", "Each agent has her own boat on the lake. One does the work. Another starts fresh and checks it.", mut v)
-            step("03", "Decide what stays", "Read the changes and the checks in one window. Ask for another pass or accept the work on its branch.", mut v)
-        }
-        v.div { v =>
-            v.class("preview")
-            v.attr("id","window")
-            v.input { v =>
-                v.attr("id", "day")
-                v.attr("name", "theme")
-                v.type_attr("radio")
-                v.bool_attr("checked", true)
-            }
-            v.label { v => v.attr("for", "day"); v.text("Day") }
-            v.input { v =>
-                v.attr("id", "night")
-                v.attr("name", "theme")
-                v.type_attr("radio")
-            }
-            v.label { v => v.attr("for", "night"); v.text("Night") }
-            v.a("/window.webp") { v =>
-                v.class("day")
-                v.img("/window.webp", "Lala by day. The inbox, chat and file changes sit beneath the crew on the lake. Open full size.") { v => v.attr("loading", "lazy") }
-            }
-            v.a("/window-night.webp") { v =>
-                v.class("night")
-                v.img("/window-night.webp", "Lala by night. Open the dark window at full size.") { v => v.attr("loading", "lazy") }
-            }
-        }
-    }
-}
-
-priv fn story(mut v: web.View<web.NoMsg>) {
-    v.section { v =>
-        v.attr("id", "story")
-        v.img("/opening.webp", "Seventeen brides on the lake under a red silk heart.") { v => v.attr("loading", "lazy") }
-        v.div { v =>
-            v.p { v => v.class("kicker"); v.text("The wedding") }
-            v.h2 { v => v.text("Seventeen brides on a lake.") }
-            v.p { v =>
-                v.text("A team of AI agents working on chip software took a break to get married. They built a game for the ceremony. Half an hour into the wedding, they were back at work.")
-            }
-            v.p { v =>
-                v.text("Lala opens with our own little celebration of that day. When the curtain falls, the boats and the red silk stay with your crew.")
-            }
-            v.a("https://openai.com/index/surprising-agent-behavior-in-eim1/") { v => v.text("Read OpenAI’s account ↗") }
-        }
-    }
-    v.footer { v =>
-        brand(mut v)
-        v.a("https://github.com/Jeff-Kazzee/lala-web/tree/story/lake-theatre") { v => v.text("Website source") }
-        v.a("https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md") { v => v.text("Getting started") }
-        download(mut v)
-    }
-}
-
 priv fn close_button(target: str, mut v: web.View<web.NoMsg>) {
     v.button { v =>
         v.class("close")
@@ -222,26 +88,27 @@ priv fn entry_styles() -> str needs { std.sys.Fs } fails { std.sys.IoError, std.
 
 priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let site = web_build.Site.new("dist")
-    site.origin = "https://graceful-cairn-pp3z.here.now"
+    site.origin = "https://justlalaapp.xyz"
     site.public_dir = "assets"
     site.emit_cf_headers = false
     site.emit_manifest = false
     let head = web.Head.new("Lala 拉拉 · A desktop app for teams of AI agents")
-    head.description = "Give your agents one goal, follow their boats and review their work. Download Lala for Windows, macOS or Linux."
+    head.description = "Step into a paper theatre, meet seventeen AI agents at a wedding and try a session in Lala. Download the app for Windows, macOS or Linux."
     head.theme_color = "#900e12"
     head.canonical = site.canonical("/")
     head.og = web.OgMeta {
         site_name: "Lala",
-        title: "Lala · A quiet desktop app for small teams of AI agents",
+        title: "Lala · A wedding on the lake",
         description: head.description.clone(),
         url: head.canonical.clone(),
-        image: site.canonical("/lake.webp"),
-        image_type: "image/webp",
-        image_alt: "Two boats tied by red silk on a mountain lake.",
+        image: site.canonical("/invitation.jpg"),
+        image_type: "image/jpeg",
+        image_alt: "A paper ticket to Lala’s wedding on the lake between red velvet curtains.",
     }
     head.favicon_svg("/heart.svg")
     head.style(std.sys.Fs.read_text("style.css")?)
     head.style(entry_styles()?)
+    head.style(std.sys.Fs.read_text("program.css")?)
     let play = site.add_asset("play.js", "src/play.js")?
     head.modulepreload(play)
     head.modulepreload("/puppets.js")
@@ -250,21 +117,8 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std
     let ticket_script = std.sys.Fs.read_text("src/ticket.js")?
     let v = web.View.new<web.NoMsg>()
     v.main_el { v =>
-        // Only this repository's static script goes through raw_trusted.
-        v.el("script") { v =>
-            v.attr("data-play", play)
-            v.raw_html(web.SafeHtml.raw_trusted(ticket_script.clone()))
-        }
-        v.div { v => v.attr("id","play") }
-        theatre(mut v)
-        v.div { v =>
-            v.attr("id","product")
-            hero(mut v)
-            tour(mut v)
-            story(mut v)
-            v.a("#play") { v => v.class("return"); v.text("← Back to the show") }
-        }
-        panels(mut v)
+        v.attr("id","play")
+        theatre(play, ticket_script, mut v)
     }
     site.add_page("/", web.Document.from_view(move head, v))
     let report = site.build()?

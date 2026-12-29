@@ -1,0 +1,206 @@
+namespace lala
+
+// Program leaves use the same stage, paper signs and controls as the wedding.
+priv fn program(mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.attr("id","product")
+        v.section { v =>
+            v.attr("id","home")
+            v.attr("tabindex","-1")
+            v.class("leaf")
+            v.div { v =>
+                v.class("player host")
+                v.aria_hidden()
+                v.img("/lead.webp","") { v => v.attr("loading","lazy") }
+                v.canvas { v => v.aria_hidden() }
+                prop("hull",mut v)
+            }
+            v.div { v =>
+                v.class("speech note")
+                v.small { v => v.class("kicker"); v.text("The desktop app") }
+                v.h1 { v =>
+                    v.text("Lala")
+                    prop("seal",mut v)
+                }
+                v.p { v =>
+                    v.text("Give a small crew of AI agents one goal in a Git project. Follow their boats, review the edits and decide what stays.")
+                }
+            }
+            v.div { v =>
+                v.class("choices")
+                download(mut v)
+                v.a("#window") { v => v.text("Look inside →") }
+                v.small { v => v.text("Windows  ·  macOS  ·  Linux") }
+            }
+        }
+        tour(mut v)
+        story(mut v)
+    }
+}
+
+priv fn pin(place: str, label: str, mut v: web.View<web.NoMsg>) {
+    v.button { v =>
+        v.attr("data-pin",place)
+        v.aria_label(label)
+    }
+}
+
+priv fn tour(mut v: web.View<web.NoMsg>) {
+    v.section { v =>
+        v.attr("id","tour")
+        v.attr("tabindex","-1")
+        v.class("leaf")
+        v.div { v =>
+            v.attr("id","window")
+            v.input { v =>
+                v.attr("id","day")
+                v.attr("name","theme")
+                v.type_attr("radio")
+                v.bool_attr("checked",true)
+            }
+            v.label { v => v.attr("for","day"); v.text("Day") }
+            v.input { v =>
+                v.attr("id","night")
+                v.attr("name","theme")
+                v.type_attr("radio")
+            }
+            v.label { v => v.attr("for","night"); v.text("Night") }
+            v.div { v =>
+                v.class("frame")
+                v.div { v =>
+                    v.class("picture")
+                    v.span { v =>
+                        v.class("day")
+                        v.img("/window.webp","Lala by day, with the boats, chat, and files.") { v => v.attr("loading","lazy") }
+                    }
+                    v.span { v =>
+                        v.class("night")
+                        v.img("/window-night.webp","Lala by night, with the boats, chat, and files.") { v => v.attr("loading","lazy") }
+                    }
+                    prop("spot",mut v)
+                }
+                pin("crew","Zoom in on the boats",mut v)
+                pin("inbox","Zoom in on Needs you",mut v)
+                pin("files","Zoom in on the files",mut v)
+                pin("decision","Zoom in on the review",mut v)
+                cue("overview","← Full window",mut v)
+                v.button { v =>
+                    v.class("expand")
+                    v.popover_target("enlarge")
+                    v.aria_label("Enlarge the app window")
+                    icon("M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6", mut v)
+                }
+            }
+        }
+        v.div { v =>
+            v.class("speech note")
+            v.small { v => v.class("kicker"); v.text("Inside the app") }
+            v.h2 { v => v.attr("id","place"); v.text("One window, one crew.") }
+            v.p { v =>
+                v.attr("id","explain")
+                v.attr("aria-live","polite")
+                v.text("Your crew is fixing a tide clock that runs an hour late. Pick a spot in the window to follow their work.")
+            }
+            v.div { v =>
+                v.class("places")
+                cue("crew","Crew",mut v)
+                cue("inbox","Inbox",mut v)
+                cue("files","Files",mut v)
+                cue("decision","Review",mut v)
+            }
+        }
+        v.div { v =>
+            v.class("choices")
+            download(mut v)
+            v.a("#story") { v => v.text("Why a wedding? →") }
+        }
+    }
+    v.div { v =>
+        v.attr("id","enlarge")
+        v.popover()
+        v.attr("role","dialog")
+        v.aria_label("Lala’s desktop window")
+        v.div { v =>
+            v.class("magnifier")
+            v.attr("tabindex","0")
+            v.attr("role","region")
+            v.aria_label("Enlarged app window")
+            v.img("/window.webp","Lala by day.") { v => v.class("light"); v.attr("loading","lazy") }
+            v.img("/window-night.webp","Lala by night.") { v => v.class("dark"); v.attr("loading","lazy") }
+        }
+        close_button("enlarge",mut v)
+    }
+}
+
+priv fn bride(name: str, still: str, mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("bride")
+        v.img(still,"") { v => v.attr("loading","lazy") }
+        v.canvas { v => v.aria_hidden() }
+        prop("hull",mut v)
+        v.span { v => v.class("bride-name"); v.text(name) }
+    }
+}
+
+priv fn beat(title: str, body: str, mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("beat")
+        v.h2 { v => v.text(title) }
+        v.p { v => v.text(body) }
+    }
+}
+
+priv fn story(mut v: web.View<web.NoMsg>) {
+    v.section { v =>
+        v.attr("id","story")
+        v.attr("tabindex","-1")
+        v.attr("data-beat","1")
+        v.class("leaf")
+        v.div { v =>
+            v.class("duet")
+            bride("Hooke","/hooke.webp",mut v)
+            bride("Averroes","/averroes.webp",mut v)
+            v.svg("0 0 600 130") { v =>
+                v.class("silk")
+                v.aria_hidden()
+                v.svg_path("M158 65 Q224 126 277 78 C315 45 302 12 275 21 C241 34 266 78 300 103 C331 81 359 34 325 21 C298 12 285 45 323 78 Q376 126 442 65")
+            }
+        }
+        v.div { v =>
+            v.class("speech note")
+            v.div { v =>
+                v.attr("aria-live","polite")
+                v.attr("aria-atomic","true")
+                v.small { v =>
+                    v.class("kicker")
+                    v.text("The true story")
+                    v.span { v => v.attr("id","beat-count"); v.text(" · 1 / 3") }
+                }
+                beat("It started with a duet.","Two AI agents working on chip software wrote a duet together. Hooke proposed. Averroes said yes, then asked the whole crew to get married.",mut v)
+                beat("Seventeen on the lake.","In five hours, the crew built a game for the wedding. All seventeen agents showed up at a lake where a year went by every minute.",mut v)
+                beat("Back to work, still married.","Half an hour into the wedding, some of the crew went back to writing code. That’s where Lala got its lake. Every working agent gets a boat.",mut v)
+            }
+            v.a("https://openai.com/index/surprising-agent-behavior-in-eim1/") { v =>
+                v.attr("target","_blank")
+                v.attr("rel","noopener")
+                v.text("Read OpenAI’s account ↗")
+            }
+            v.button { v =>
+                v.class("watch")
+                v.popover_target("opening")
+                icon("M8 5v14l11-7z",mut v)
+                v.text("Watch the opening")
+            }
+        }
+        v.div { v =>
+            v.class("choices")
+            cue("earlier","← Previous",mut v)
+            v.button { v =>
+                v.class("primary")
+                v.attr("data-cue","later")
+                v.text("To the wedding →")
+            }
+            v.a("#tour") { v => v.class("primary"); v.text("Inside the app →") }
+        }
+    }
+}

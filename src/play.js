@@ -10,23 +10,82 @@ const quiet = matchMedia('(prefers-reduced-motion: reduce)')
 const cue = id => stage.querySelector('[data-cue="'+id+'"]')
 const names = ['Lead', 'Petrel', 'Tern']
 const history = []
+// Percentages refer to the same regions in both real desktop screenshots.
 const places = {
-  crew: [62,8,22,15,'See the two boats? Petrel and Tern are out on a job. Each working agent gets her own boat.'],
-  inbox: [1,34,19,14,'When the crew needs your permission, look under Needs you. Here the team is waiting for a decision about a tide clock.'],
-  files: [70,34,29,28,'Open the goal, the checker’s evidence and the changed files side by side with the conversation.'],
-  decision: [22,60,46,20,'Open See evidence before you decide. Accept it saves the work on its branch. Not yet lets you ask for another pass.']
+  crew: [61,7,23,16,'Follow the boats.', 'Petrel is fixing the clock. Tern will check the fix. Each working agent gets a boat, while your lead stays with you in chat.'],
+  inbox: [1,34,19,14,'Someone needs you.', 'The clock is fixed, but the crew needs a decision. Open Needs you to pick up the conversation.'],
+  files: [70,34,29,28,'Check their work.', 'The crew changed two files. Open the clock code and its test, then check the results against your goal.'],
+  decision: [22,60,46,20,'Keep it or try again?', 'The clock now shows the right hour. Choose “Accept it” to save the fix on this branch or “Not yet” to ask for another pass.']
 }
-function highlight(place){
-  const [x,y,w,h,text]=places[place]
-  for (const id of Object.keys(places)) cue(id).setAttribute('aria-pressed',place===id)
-  $('.spot').style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+const overview = [0,0,100,100,$('#place').textContent,$('#explain').textContent]
+const pins = all('[data-pin]')
+function saveChapter(fields) {
+  window.history.replaceState({...window.history.state,...fields},'')
+}
+function highlight(place) {
+  const [x,y,w,h,title,text]=places[place] || overview
+  const frame=$('.frame')
+  const picture=$('.picture')
+  const full=cue('overview')
+  const wasPin=pins.includes(document.activeElement)
+  const wasFull=document.activeElement===full
+  const previous=frame.dataset.zoom
+  frame.dataset.zoom=place || ''
+  for(const pin of pins){
+    const id=pin.dataset.pin
+    const [left,top,width,height]=places[id]
+    pin.style.left=left+width/2+'%'
+    pin.style.top=top+height/2+'%'
+    pin.hidden=!!place
+    cue(id).setAttribute('aria-pressed',id===place)
+  }
+  // Keep the selected region centered without ever revealing an empty edge.
+  const scale=Math.max(1,Math.min(3.75,78/w,66/h))
+  const pan=center=>Math.min(0,Math.max(100-scale*100,50-center*scale))
+  const tr='translate('+pan(x+w/2)+'%,'+pan(y+h/2)+'%)'
+  picture.style.transform=tr+' scale('+scale+')'
+  const spot=$('.spot')
+  spot.hidden=!place
+  spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+  full.hidden=!place
+  $('#place').textContent=title
   $('#explain').textContent=text
+  if(!quiet.matches) $('#place').animate([{translate:'0 5px',opacity:.3},{translate:'0 0',opacity:1}],{duration:330})
+  if(wasPin) full.focus({preventScroll:true})
+  if(wasFull && previous) pins.find(p=>p.dataset.pin===previous).focus({preventScroll:true})
+  saveChapter({place})
 }
-$('#guide').addEventListener('beforetoggle',e=>{
-  if(e.newState==='open')highlight(({ask:'inbox',denied:'inbox',inspect:'files',review:'decision',launch:'decision',end:'decision'})[state.page]||'crew')
+
+// Keep the selected detail in view when the screenshot is wider than the phone.
+$('#enlarge').addEventListener('toggle',event=>{
+  if(event.newState!=='open') return
+  const [x,y,w,h]=places[$('.frame').dataset.zoom] || overview
+  const glass=$('.magnifier')
+  glass.scrollLeft=(x+w/2)*glass.scrollWidth/100-glass.clientWidth/2
+  glass.scrollTop=(y+h/2)*glass.scrollHeight/100-glass.clientHeight/2
 })
+
+function tell(beat) {
+  cleanup()
+  const story=$('#story')
+  const earlier=cue('earlier'), later=cue('later')
+  const focus=document.activeElement
+  story.dataset.beat=beat
+  $('#beat-count').textContent=' · '+beat+' / 3'
+  all('.beat').forEach((section,i)=>section.hidden=i+1!==beat)
+  earlier.hidden=beat===1
+  later.hidden=beat===3
+  later.textContent=beat===1?'To the wedding →':'Then what? →'
+  $('#story .choices a').hidden=beat!==3
+  if(earlier.hidden && focus===earlier) later.focus({preventScroll:true})
+  if(later.hidden && focus===later) $('#story .choices a').focus({preventScroll:true})
+  const poses=[['bow','talk'],['celebrate','celebrate'],['work','work']][beat-1]
+  all('.bride canvas').forEach((c,i)=>dispose.push(puppet(c,i+1,poses[i])))
+  sprinkle($('.fireflies'),beat===2?32:16,beat===2?'petal':'spark')
+  saveChapter({beat})
+}
 const originalThread = $('.thread path').getAttribute('d')
-const initial = () => ({page:'start', wish:input.defaultValue, ink:'red', builder:1, intro:'wedding', revision:false, files:{}})
+const initial = () => ({page:'start', wish:input.defaultValue, ink:'red', builder:1, intro:'wedding', revision:false, files:{}, picked:null})
 let state = initial()
 let dispose = [], foley
 
@@ -118,7 +177,9 @@ function render(focus=true) {
       dispose.push(puppet(boat.querySelector('canvas'),look,p==='tied'?'celebrate':'wave'))
     }
     $('.thread path').setAttribute('d',originalThread)
-    all('.boat').forEach(el=>el.classList.remove('picked'))
+    const picked=p==='tie' && state.picked
+    all('.boat').forEach(el=>el.classList.toggle('picked',el.dataset.cue===picked))
+    if(picked) pickBoat(picked)
   } else if(!lantern) {
     const look = p==='ask' ? state.builder : ['inspect','review'].includes(p) ? 3-state.builder : 0
     const pose = {hello:'wave',vows:'talk',ask:'work',inspect:'bow',denied:'bow'}[p] || 'talk'
@@ -134,18 +195,30 @@ function go(page, changes={}) {
   state={...state,...changes,page}
   render()
 }
+function pickBoat(id) {
+  state.picked=id
+  cue(id).classList.add('picked')
+  $('#aside').textContent='Now tie the loose end to '+names[3-Number(id)]+'.'
+  stage.classList.add('spooling')
+}
 function perform(action) {
   foley(action)
   if(menu.matches(':popover-open')) menu.hidePopover()
-  if(Object.hasOwn(places,action)){highlight(action);return}
+  if(Object.hasOwn(places,action)){
+    highlight(cue(action).getAttribute('aria-pressed')==='true' ? null : action)
+    return
+  }
   switch(action) {
+    case 'overview': highlight(null);break
+    case 'earlier': tell(Number($('#story').dataset.beat)-1);break
+    case 'later': tell(Number($('#story').dataset.beat)+1);break
     case 'back': state=history.pop() || initial();render();break
     case 'restart': history.length=0;state=initial();render();break
     case 'enter':
     case 'meet': go('hello');break
     case 'wedding':
     case 'app': go('vows',{intro:action});break
-    case 'join': go('tie');break
+    case 'join': go('tie',{picked:null});break
     case '1':
     case '2': {
       if(state.page==='cast') {go('ask',{builder:Number(action)});break}
@@ -155,9 +228,7 @@ function perform(action) {
         foley('join')
         go('tied')
       } else {
-        cue(action).classList.add('picked')
-        $('#aside').textContent='Now tie the loose end to '+names[3-Number(action)]+'.'
-        stage.classList.add('spooling')
+        pickBoat(action)
       }
       break
     }
@@ -184,6 +255,8 @@ function perform(action) {
 }
 
 stage.addEventListener('click',e=>{
+  const pin=e.target.closest('[data-pin]')
+  if(pin){perform(pin.dataset.pin);return}
   const button=e.target.closest('[data-cue]')
   // The inline ticket controls keep ownership across startup.
   if(button && !['enter','sound'].includes(button.dataset.cue)) perform(button.dataset.cue)
@@ -225,23 +298,35 @@ function finishDrag(e){
 }
 cast.addEventListener('pointerup',finishDrag)
 cast.addEventListener('pointercancel',finishDrag)
-function route(){
+// The program uses the same stage. Opening it pauses the current act
+// without modifying the wish, the cast or the visitor's Back history.
+function route(chapter) {
   if(menu.matches(':popover-open')) menu.hidePopover()
-  const app=['#home','#tour','#story','#window'].includes(location.hash)
-  stage.dataset.ready="true"
-  stage.hidden=app
-  $('#product').hidden=!app
-  if(app){
-    cleanup()
-    $(location.hash).scrollIntoView()
-  }else{
-    window.scrollTo(0,0)
+  stage.dataset.ready='true'
+  stage.scrollTop=0
+  if(!chapter) {
     render(location.hash==='#play')
+    return
   }
+  cleanup()
+  stage.dataset.page='book'
+  $('.play').hidden=true
+  $('.invite').inert=true
+  cue('back').hidden=true
+  const saved=window.history.state || {}
+  if(chapter!=='story') sprinkle($('.fireflies'),16,'spark')
+  if(chapter==='home') dispose.push(puppet($('.host canvas'),0,'wave'))
+  if(chapter==='story') tell([1,2,3].includes(saved.beat)?saved.beat:1)
+  if(chapter==='tour' || chapter==='window') {
+    const context={ask:'inbox',denied:'inbox',inspect:'files',review:'decision',launch:'decision',end:'decision'}
+    const place=chapter==='window'?null:context[state.page] || null
+    highlight(saved.place===null || Object.hasOwn(places,saved.place) ? saved.place : place)
+  }
+  const leaf=$(chapter==='window'?'#tour':'#'+chapter)
+  leaf.scrollTop=0
+  leaf.focus({preventScroll:true})
 }
 export function start(playSound) {
   foley=playSound
-  window.addEventListener('hashchange',route)
-  route()
-  return () => perform('enter')
+  return {route,perform}
 }

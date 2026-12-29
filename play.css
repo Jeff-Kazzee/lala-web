@@ -3,14 +3,6 @@
 @font-face{font-family:TicketHand;src:url(/ticket/hand.woff2);font-weight:600}
 @font-face{font-family:Caveat;src:url(/caveat.woff2) format("woff2"),url(/caveat.ttf) format("truetype");font-weight:600;font-display:swap}
 [hidden]{display:none!important}
-/* Until route() is ready, show the ticket only on story entry. Without
-   scripts the product page stays visible. Skip to app also works on module failure. */
-main[data-ticket=true] > #theatre:not([data-ready]){
-  display:block!important
-}
-main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
-  display:none
-}
 #theatre:not([data-ready]) [data-cue=back]{display:none}
 .hint :is(.wait,.retry),.invite[aria-busy] .hint :is(.tear,svg),#theatre[data-failed] .hint :is(.tear,svg){display:none}
 .invite[aria-busy] .hint .wait,#theatre[data-failed] .hint .retry{display:inline}
@@ -34,12 +26,13 @@ main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
   background-size:200% 100%;background-position:left center;
   transition:transform 1.24s cubic-bezier(.65,0,.19,1) .15s;z-index:2;
 }
+#theatre:not([data-ticket]) .drape{background-image:none}
 #theatre .right{left:auto;right:0;background-position:right center}
 #theatre:not([data-page=start]) .left{transform:translateX(-101%)}
 #theatre:not([data-page=start]) .right{transform:translateX(101%)}
 .invite{
   display:grid;place-items:center;position:absolute;left:50%;top:51%;translate:-50% -50%;
-  z-index:4;touch-action:none!important;user-select:none;-webkit-user-select:none;
+  z-index:4;touch-action:none!important;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
   font-size:min(1vw,1.6dvh);width:41em;
 }
 .ticket{
@@ -75,7 +68,7 @@ main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
 .fine{display:flex;align-items:center;gap:1em;color:#8e3926}
 .fine:before,.fine:after{content:"✦";font-size:1.15em;color:#ba8236}
 .logotype{font:500 8.2em/.98 TicketSerif,Georgia,serif;display:flex;align-items:center;letter-spacing:-.055em;margin:-.055em 0 .06em}
-.logotype .seal{background:url(/seal.svg) center/contain no-repeat;aspect-ratio:1200/2280;height:.48em;margin:.1em 0 0 .13em;rotate:4deg}
+.seal{background:url(/seal.svg) center/contain no-repeat;aspect-ratio:1200/2280;height:.48em;margin:.1em 0 0 .13em;rotate:4deg}
 .event{font:600 2.08em/1 TicketHand,cursive;color:#602b20}
 .stub{width:21%;background-color:#fddc99;background-image:linear-gradient(120deg,#ffefbe,#eabd78);gap:.9em;transform-origin:left top;
   transform:translate(calc(var(--pull,0) * 2em),calc(var(--pull,0) * 5em)) rotate(calc(var(--pull,0) * 17deg))}
@@ -93,19 +86,20 @@ main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
 #theatre:not([data-page=start]) .hint{opacity:0}
 @keyframes nudge{50%{translate:3px -5px;rotate:-5deg}}
 .wings{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:10px;padding:1.8vw;z-index:5;pointer-events:none}
-.wings>*,.return{pointer-events:auto;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.44em;
+.wings>*{pointer-events:auto;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.44em;
   font:700 clamp(16px,1.3vw,22px)/1.1 AlegreyaSans,sans-serif;
   color:#fff2d0;background:#6b1715eb;border:1px solid #ffd68a;border-radius:99px;padding:.62em 1.05em;
   box-shadow:0 3px 8px #42170738;min-height:42px}
 #theatre[data-page=start],#theatre[data-page=start] .wings>*,.fine,.stub .admission,.stub small{font-family:TicketSans,sans-serif}
-.wings>*:hover,.return:hover{background:#fff2ce;color:#742118}
-.wings [popovertarget]{margin-left:auto}
-[data-page=start] .wings [popovertarget],#theatre:not([data-page=start]) .wings a{display:none}
-[data-page=start] .wings a{margin-left:auto}
+.wings>*:hover{background:#fff2ce;color:#742118}
+#theatre[data-page=start] .wings :is(.inside,[popovertarget]),
+#theatre:not([data-page=start]) .wings .skip,
+#theatre:not([data-page=book]) .wings .return,
+#theatre[data-page=book] :is(.inside,[data-cue=back],#program [data-cue]),
+#theatre:not([data-chapter]) .return,
+#theatre:not([data-chapter]) [data-cue=sound]{display:none}
+.wings :is(.inside,.skip),#theatre[data-page=book] .wings [popovertarget=program]{margin-left:auto}
 .wings [aria-pressed=false] svg{opacity:.75}
-.return{position:fixed;bottom:20px;left:20px;z-index:2}
-#theatre[hidden]~#product .return{display:none}
-#theatre[hidden][data-ready]~#product .return{display:flex}
 #program{padding:44px 32px 28px;width:min(92vw,390px);border:3px double var(--wine)}
 #program h2{font-size:42px;color:var(--wine);margin-bottom:16px}
 #program>:is(a,button):not(.close,.primary){display:block;text-align:left;width:100%;padding:10px 0;border-top:1px solid #a6433038;text-decoration:none}
@@ -132,13 +126,13 @@ main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
 #aside{font-size:clamp(18px,min(1.68vw,3dvh),28px);line-height:1.24;color:var(--ink);text-wrap:pretty}
 .responses{grid-column:2;grid-row:3;margin-top:clamp(18px,3.6dvh,42px);width:min(100%,610px);text-align:center;z-index:1}
 .responses>[data-step]{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:14px}
-.responses :is(button,a),.name{display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+.responses :is(button,a),.name,.choices :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:48px;
   font:600 clamp(23px,2vw,34px)/1.05 Caveat,cursive;text-decoration:none;padding:.44em .85em;
   color:#6b2218;background:#fff7dd;outline:1px dashed #b34420;outline-offset:-6px;
   border:1px solid #72261a;box-shadow:3px 4px 0 #62271559;transition:transform .18s}
-.responses :is(button,a):hover,.boat:hover .name{transform:translateY(-4px) rotate(-1deg)}
-.responses [data-step]>:is(button,a):first-of-type,.responses .primary,.picked .name{background:#a9251f;color:#fff3d5;outline-color:#ffcf86;border-color:#690e0c;border-radius:0}
-.responses .primary svg{width:20px}
+.responses :is(button,a):hover,.boat:hover .name,.choices :is(button,a):hover{transform:translateY(-4px) rotate(-1deg)}
+.responses [data-step]>:is(button,a):first-of-type,.responses .primary,.picked .name,.choices .primary{background:#a9251f;color:#fff3d5;outline-color:#ffcf86;border-color:#690e0c;border-radius:0}
+.responses .primary svg,.choices .primary svg{width:20px}
 [data-step=hello]{flex-direction:column;align-items:center!important}
 [data-step=hello]>button{min-width:65%;rotate:-1.2deg}
 [data-step=hello]>button+button{rotate:1.2deg}
@@ -226,7 +220,6 @@ main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
   .lantern{width:54vw}
   .slip code{font-size:13px}
   #theatre{background-size:115% 100%}
-  .return{left:50%;translate:-50%;bottom:10px;white-space:nowrap}
 }
 @media(max-height:670px){
   .play{padding-block:11dvh 80px}
@@ -260,8 +253,7 @@ main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
   box-shadow:calc(var(--actor) * .326) 0 #41221688,calc(var(--actor) * .383) 0 #41221688
 }
 #theatre[data-page=inspect] .player:before{box-shadow:calc(var(--actor) * .5) 0 #41221688,calc(var(--actor) * .383) 0 #41221688}
-#window{scroll-margin-top:4vh}
-body:has(#theatre:not([hidden])){overflow:hidden}
+body{overflow:hidden}
 @media(max-aspect-ratio:1/1){
   .player,.boat{z-index:0}
   .play:has(.cast:not([hidden])) .cast{margin-bottom:3dvh}
@@ -297,25 +289,9 @@ body:has(#theatre:not([hidden])){overflow:hidden}
 @media(max-height:520px) and (orientation:landscape){
   #theatre[data-page=end] .play{overflow:auto;gap:100px;padding-bottom:65px}
 }
-.wings [popovertarget=program]{margin-left:0}
-[data-page=start] .wings [popovertarget=program]{display:none}
-#guide{padding:28px;width:min(92vw,920px,120dvh);text-align:center}
-#guide h2{font-size:38px}
-.places{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:14px}
-.places button{border-radius:99px;padding:7px 16px;font-weight:bold}
-.places [aria-pressed=true]{background:var(--wine);color:var(--paper)}
-#explain{margin:12px auto 20px;max-width:55ch;min-height:3em;line-height:1.35}
-#guide .frame{position:relative;border-radius:8px;overflow:hidden}
-.frame img{width:100%;aspect-ratio:1800/1092}
-.spot{position:absolute;border:2px solid #ba2310;box-shadow:0 0 0 1300px #20161066;pointer-events:none;border-radius:5px;transition:all .3s}
-#guide>button:last-child{margin-top:18px;color:var(--wine);text-decoration:underline}
 #theatre .play{scroll-padding-block:70px 95px;overscroll-behavior:contain}
 #theatre{overflow:clip}
 @media(max-width:600px){
-  #guide{padding:24px 10px}
-  #guide h2{font-size:30px}
-  #explain{font-size:17px;margin-inline:8px}
-  .places button{padding:7px 8px;font-size:16px}
   #theatre:not([data-page=start]) .wings [data-cue=sound] span{position:absolute;clip-path:inset(50%)}
   .wings{padding-inline:7px}
   .wings>*{padding-inline:10px}
