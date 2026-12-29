@@ -9,21 +9,30 @@ root = Path("dist")
 ids, targets, files, downloads = set(), set(), set(), []
 preloads, scripts, canonicals = set(), [], []
 metadata, structured = {}, []
+github_links = []
 
 
 class Page(HTMLParser):
     reading_schema = False
+    github_href = None
 
     def handle_data(self, data):
+        if self.github_href and data.strip():
+            github_links.append((data.strip(), self.github_href))
+            self.github_href = None
         if self.reading_schema:
             structured.append(json.loads(data))
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.github_href = None
         if tag == "script":
             self.reading_schema = False
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag == "a" and values.get("href", "").startswith("https://github.com/"):
+            self.github_href = values["href"]
         if tag == "script":
             assert "src" not in values
             self.reading_schema = values.get("type") == "application/ld+json"
@@ -50,7 +59,7 @@ class Page(HTMLParser):
             if url.startswith("/"):
                 files.add(url)
             if values.get("class") == "installer" and key == "href":
-                assert url.startswith("https://github.com/Jeff-Kazzee/lala/releases/download/")
+                assert url.startswith("https://github.com/kazzee-labs/lala/releases/download/")
                 downloads.append(url)
 
 
@@ -105,7 +114,29 @@ assert page["primaryImageOfPage"]["url"] == app["image"] == card
 assert f'<title>{page["name"]}</title>' in html
 assert app["name"] == metadata["og:site_name"]
 assert app["author"]["name"] == metadata["author"]
-assert app["downloadUrl"] == app["offers"]["url"] and app["downloadUrl"] in html
+repo = "https://github.com/kazzee-labs/lala"
+version = app["softwareVersion"]
+assert version == "0.1.1"
+assert app["sameAs"] == repo
+assert app["license"] == f"{repo}/blob/main/LICENSE"
+assert app["installUrl"] == f"{repo}/blob/main/docs/get-started.md"
+assert app["downloadUrl"] == app["offers"]["url"] == f"{repo}/releases/tag/v{version}"
+installers = {
+    "Windows": f"Lala_{version}_x64-setup.exe",
+    "macOS": f"Lala_{version}_aarch64.dmg",
+    "Debian / Ubuntu": f"Lala_{version}_amd64.deb",
+    "Fedora / RHEL": f"Lala-{version}-1.x86_64.rpm",
+}
+expected = {
+    "GitHub ↗": repo,
+    "Docs ↗": f"{repo}/tree/main/docs",
+    "Website source ↗": "https://github.com/Jeff-Kazzee/lala-web/tree/story/lake-theatre",
+    "Setup guide ↗": app["installUrl"],
+    "Release notes ↗": app["downloadUrl"],
+}
+for platform, filename in installers.items():
+    expected[platform] = f"{repo}/releases/download/v{version}/{filename}"
+assert sorted(github_links) == sorted(expected.items()), github_links
 assert all("/v" + app["softwareVersion"] + "/" in url for url in downloads)
 for image in app["screenshot"]:
     assert image.startswith(home) and (root / image.removeprefix(home)).is_file()

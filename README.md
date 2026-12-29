@@ -1,6 +1,6 @@
 # Lala 拉拉
 
-[Live website](https://justlalaapp.xyz/) · [Lala desktop app](https://github.com/Jeff-Kazzee/lala)
+[Live website](https://justlalaapp.xyz/) · [Lala desktop app](https://github.com/kazzee-labs/lala)
 
 [Blood Web](https://github.com/anomalyco/blood-web) renders a single paper theatre. Tear the ticket to try a session, or open the playbill during the show. The same stage holds every chapter.
 
@@ -38,7 +38,7 @@ NODE_PATH="$PWD/.cache/browser/node_modules" node test-tour.cjs
 
 The test delays a puppet module and the artwork, exercises the ticket before startup finishes, checks direct links, early taps, failed loads and script-free navigation, then plays the full tour with chapter detours. It also checks the enlarged window and browser history. To test other installed Playwright engines, set `LALA_BROWSER=firefox` or `LALA_BROWSER=webkit` on the same Node command.
 
-Open http://127.0.0.1:8000/ at phone and desktop widths. Tear the ticket, tie the boats together, and try changing the wish before accepting. Check Inside Lala at each decision. Use Skip to app to meet the lead. Visit all three story scenes from the playbill and try the four app details. Open both download buttons, check the four filenames against the [release](https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1), dismiss with Escape, watch the opening, and switch between both screenshots using the arrow keys. The installer links point to GitHub. No installers are hosted here.
+Open http://127.0.0.1:8000/ at phone and desktop widths. Tear the ticket, tie the boats together, and try changing the wish before accepting. Check Inside Lala at each decision. Use Skip to app to meet the lead. Visit all three story scenes from the playbill and try the four app details. Open both download buttons, check the four filenames against the [release](https://github.com/kazzee-labs/lala/releases/tag/v0.1.1), dismiss with Escape, watch the opening, and switch between both screenshots using the arrow keys. The installer links point to GitHub. No installers are hosted here.
 
 ## Publish
 
@@ -58,7 +58,7 @@ Check in the wide JPEG and both PNG icons in `assets`. The 1200×630 and 1080×1
 
 ## Credits
 
-- The heart, hand-drawn 拉 glyph, screenshots and opening animation come from [Lala](https://github.com/Jeff-Kazzee/lala/tree/a1c6a6ef102c0577f1cc457cb6b505a2fdd0d9e5) under the MIT license.
+- The heart, hand-drawn 拉 glyph, screenshots and opening animation come from [Lala](https://github.com/kazzee-labs/lala/tree/a1c6a6ef102c0577f1cc457cb6b505a2fdd0d9e5) under the MIT license.
 - The scenic illustrations, including the curtains, lake and finale, were made with OpenAI image generation. The puppet rig adapts Lala’s MIT-licensed wedding artwork. The interactive theatre format was inspired by [Meet Zhenya](https://www.aiartscruple.com/meet-zhenya).
 - Caveat by the Caveat Project Authors is bundled with its SIL Open Font License.
 - Alegreya and Alegreya Sans by Juan Pablo del Peral are bundled with their SIL Open Font Licenses in assets.

@@ -38,16 +38,16 @@
       "softwareRequirements": "Git and Pi",
       "image": "https://justlalaapp.xyz/lala-social.jpg",
       "screenshot": ["https://justlalaapp.xyz/window.webp", "https://justlalaapp.xyz/window-night.webp"],
-      "sameAs": "https://github.com/Jeff-Kazzee/lala",
-      "license": "https://github.com/Jeff-Kazzee/lala/blob/main/LICENSE",
-      "downloadUrl": "https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1",
-      "installUrl": "https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md",
+      "sameAs": "https://github.com/kazzee-labs/lala",
+      "license": "https://github.com/kazzee-labs/lala/blob/main/LICENSE",
+      "downloadUrl": "https://github.com/kazzee-labs/lala/releases/tag/v0.1.1",
+      "installUrl": "https://github.com/kazzee-labs/lala/blob/main/docs/get-started.md",
       "offers": {
         "@type": "Offer",
         "name": "Lala desktop app download",
         "price": "0",
         "priceCurrency": "USD",
-        "url": "https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1"
+        "url": "https://github.com/kazzee-labs/lala/releases/tag/v0.1.1"
       }
     }
   ]

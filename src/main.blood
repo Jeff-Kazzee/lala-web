@@ -27,7 +27,7 @@ priv fn close_button(target: str, mut v: web.View<web.NoMsg>) {
 }
 
 priv fn installer(platform: str, file: str, format: str, mut v: web.View<web.NoMsg>) {
-    v.a("https://github.com/Jeff-Kazzee/lala/releases/download/v0.1.1/$file") { v =>
+    v.a("https://github.com/kazzee-labs/lala/releases/download/v0.1.1/$file") { v =>
         v.class("installer")
         v.text(platform)
         v.span { v => v.text(format) }
@@ -56,8 +56,8 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
         installer("Debian / Ubuntu", "Lala_0.1.1_amd64.deb", "x64 · .deb", mut v)
         installer("Fedora / RHEL", "Lala-0.1.1-1.x86_64.rpm", "x64 · .rpm", mut v)
         v.div { v =>
-            v.a("https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md") { v => v.text("Setup guide ↗") }
-            v.a("https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1") { v => v.text("Release notes ↗") }
+            v.a("https://github.com/kazzee-labs/lala/blob/main/docs/get-started.md") { v => v.text("Setup guide ↗") }
+            v.a("https://github.com/kazzee-labs/lala/releases/tag/v0.1.1") { v => v.text("Release notes ↗") }
         }
     }
     v.div { v =>

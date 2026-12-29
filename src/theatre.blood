@@ -228,8 +228,8 @@ priv fn theatre(play: str, ticket_script: str, mut v: web.View<web.NoMsg>) {
             v.a("#home") { v => v.text("Meet Lala") }
             v.a("#tour") { v => v.text("Inside the app") }
             v.a("#story") { v => v.text("The true story") }
-            v.a("https://github.com/Jeff-Kazzee/lala/tree/main/docs") { v => v.text("Docs ↗") }
-            v.a("https://github.com/Jeff-Kazzee/lala") { v => v.text("GitHub ↗") }
+            v.a("https://github.com/kazzee-labs/lala/tree/main/docs") { v => v.text("Docs ↗") }
+            v.a("https://github.com/kazzee-labs/lala") { v => v.text("GitHub ↗") }
             v.a("https://github.com/Jeff-Kazzee/lala-web/tree/story/lake-theatre") { v => v.text("Website source ↗") }
             download(mut v)
         }
