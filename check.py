@@ -5,13 +5,19 @@ import re
 
 root = Path("dist")
 ids, targets, files, downloads = set(), set(), set(), []
+preloads, scripts, canonicals = set(), [], []
 
 
 class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        if tag == "script" and "src" in values:
-            assert values.get("type") == "module" and values.get("src") == "/play.js"
+        if tag == "script":
+            assert "src" not in values
+            scripts.append(values["data-play"])
+        if tag == "link" and values.get("rel") == "modulepreload":
+            preloads.add(values["href"])
+        if tag == "link" and values.get("rel") == "canonical":
+            canonicals.append(values["href"])
         if "id" in values:
             assert values["id"] not in ids, values["id"]
             ids.add(values["id"])
@@ -31,18 +37,28 @@ class Page(HTMLParser):
 
 html = (root / "index.html").read_text(encoding="utf-8")
 Page().feed(html)
-# Only the entry choice runs before the tour module, ahead of both views.
-entry = "<script>document.currentScript.parentElement.dataset.ticket = !/^#(home|tour|story|window)$/.test(location.hash)</script>"
-assert html.count("<script") == 2
-assert html.index(entry) < html.index('id="theatre"') < html.index('id="product"')
+# Load ticket controls before either view, without waiting on a network response.
+assert len(scripts) == 1 and re.fullmatch(r"/assets/play\.[0-9a-f]+\.js", scripts[0])
+assert preloads == {scripts[0], "/puppets.js", "/puppets/brush.js", "/puppets/women.js"}
+bootstrap = Path("src/ticket.js").read_text(encoding="utf-8")
+assert "</script" not in bootstrap.lower()
+assert html.index(bootstrap) < html.index('id="theatre"') < html.index('id="product"')
+assert "<style>" in html and "/ticket/" not in html
+assert html.count("data:image/webp;base64,") == 3
+assert html.count("data:font/woff2;base64,") == 3
+assert (root / scripts[0][1:]).read_bytes() == Path("src/play.js").read_bytes()
+assert len(canonicals) == 1
+home = canonicals[0]
+assert re.fullmatch(r"https://[a-z0-9.-]+/", home)
+assert f'<meta property="og:url" content="{home}">' in html
+assert f'<meta property="og:image" content="{home}lake.webp">' in html
+assert f"<loc>{home}</loc>" in (root / "sitemap.xml").read_text()
+assert f"Sitemap: {home}sitemap.xml" in (root / "robots.txt").read_text()
 assert not targets - ids, targets - ids
 assert {"home", "tour", "story", "downloads", "opening", "day", "night"} <= targets
 assert len(downloads) == 4 and {Path(url).suffix for url in downloads} == {".exe", ".dmg", ".rpm", ".deb"}
 assert {"play", "window", "program", "words", "guide"} <= targets
-assert "/play.js" in files
-files.update({"/puppets.js", "/puppets/brush.js", "/puppets/women.js"})
-for css in [name for name in files if name.endswith(".css")]:
-    files.update(re.findall(r"url\((/[^)]+)\)", (root / css[1:]).read_text()))
+files.update(re.findall(r"url\((/[^)]+)\)", html))
 for path in files:
     assert (root / path[1:]).stat().st_size > 0, path
 print(f"OK: {len(files)} local assets, {len(targets)} targets, four installers")

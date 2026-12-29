@@ -4,6 +4,12 @@
 
 The wedding wish is a local simulation of a Lala session. Names, the lantern task and its file are examples. The wish stays in the current page’s memory. The tour never calls an AI provider, edits a real project or grants permissions. The four annotated views show a real Lala screenshot. Sound effects are optional and start muted.
 
+## First visit
+
+Blood embeds the ticket controls, styles, lettering, and small previews of the paintings in the page. The sound button works during startup. A tap, keyboard activation, or drag opens the show once the actors are ready. Skip to app cancels a pending entrance. If a module fails to load, the ticket offers a retry and the app link still works.
+
+The small WOFF2 files in `src/ticket` contain the letters used on the invitation and in the first exchange. When those lines change, update the glyphs with FontTools from the corresponding fonts in `assets`. The full fonts cover the rest of the show and user input. Keep full-size scenery out of the initial page except for the one curtain that matches the viewport.
+
 ## Build
 
 Use Linux with Blood 0.0.25, Clang 16 or newer, Bash, curl, GNU tar and sha256sum. Run from the repository root.
@@ -22,6 +28,8 @@ To exercise the tour offline after building, point CHROME to a Chromium executab
 npm install --prefix .cache/browser --ignore-scripts playwright-core@1.66.1
 NODE_PATH="$PWD/.cache/browser/node_modules" node test-tour.cjs
 ```
+
+The test delays a puppet module and the artwork, exercises the ticket before startup finishes, checks the direct product links and the script-free site, then plays the full tour. To test other installed Playwright engines, set `LALA_BROWSER=firefox` or `LALA_BROWSER=webkit` on the same Node command.
 
 Open http://127.0.0.1:8000/ at phone and desktop widths. Tear the ticket, tie the boats together, and try changing the wish before accepting. Check Inside Lala at each decision. Use Skip to app to go directly to the product page. Open both download buttons, check the four filenames against the [release](https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1), dismiss with Escape, watch the opening, and switch between both screenshots using the arrow keys. The installer links point to GitHub. No installers are hosted here.
 

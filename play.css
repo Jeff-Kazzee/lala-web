@@ -1,26 +1,37 @@
-@font-face{font-family:Caveat;src:url(/caveat.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:TicketSerif;src:url(/ticket/serif.woff2);font-weight:500}
+@font-face{font-family:TicketSans;src:url(/ticket/sans.woff2);font-weight:700}
+@font-face{font-family:TicketHand;src:url(/ticket/hand.woff2);font-weight:600}
+@font-face{font-family:Caveat;src:url(/caveat.woff2) format("woff2"),url(/caveat.ttf) format("truetype");font-weight:600;font-display:swap}
 [hidden]{display:none!important}
 /* Until route() is ready, show the ticket only on story entry. Without
    scripts the product page stays visible. Skip to app also works on module failure. */
-main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]){
+main[data-ticket=true] > #theatre:not([data-ready]){
   display:block!important
 }
-main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) ~ #product{
+main[data-ticket=true] > #theatre:not([data-ready]) ~ #product{
   display:none
 }
 #theatre:not([data-ready]) [data-cue=back]{display:none}
-#theatre:not([data-ready]) :is(.invite,[data-cue=sound]){cursor:progress}
+.hint :is(.wait,.retry),.invite[aria-busy] .hint :is(.tear,svg),#theatre[data-failed] .hint :is(.tear,svg){display:none}
+.invite[aria-busy] .hint .wait,#theatre[data-failed] .hint .retry{display:inline}
+.invite[aria-busy]{cursor:progress;--pull:.54}
 #theatre{
   --wine:#8c1e15;--paper:#ffefc9;--border:#ae6930;--ink:#401c15;--ink2:#722b1b;
   color:var(--ink);isolation:isolate;position:relative;height:100vh;height:100dvh;
-  background:#ffdba0 url(/stage.webp) center/100% 100% no-repeat;overflow:hidden;
+  --lake:url(/ticket/stage.webp);
+  background:#ffdba0 var(--lake) center/100% 100% no-repeat;overflow:hidden;
+}
+#theatre:not([data-page=start]),#theatre:has(.invite[aria-busy]){
+  background-image:url(/stage.webp),var(--lake);
 }
 #theatre button,#theatre a{touch-action:manipulation}
 #theatre :focus-visible,.return:focus-visible{outline:3px solid #027574;outline-offset:5px;box-shadow:0 0 0 8px #fffbde}
 #theatre [tabindex="-1"]:focus{outline:none;box-shadow:none}
 #theatre .primary{color:white}
 #theatre .drape{
-  position:absolute;inset:0 auto 0 0;width:50.05%;background:#990c11 url(/curtain.webp) left center/200% 100%;
+  position:absolute;inset:0 auto 0 0;width:50.05%;background-color:#990c11;
+  background-image:url(/curtain.webp),url(/ticket/curtain.webp);
+  background-size:200% 100%;background-position:left center;
   transition:transform 1.24s cubic-bezier(.65,0,.19,1) .15s;z-index:2;
 }
 #theatre .right{left:auto;right:0;background-position:right center}
@@ -29,9 +40,8 @@ main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) 
 .invite{
   display:grid;place-items:center;position:absolute;left:50%;top:51%;translate:-50% -50%;
   z-index:4;touch-action:none!important;user-select:none;-webkit-user-select:none;
-  font-size:min(1vw,1.6dvh);width:41em;transition:visibility .55s;
+  font-size:min(1vw,1.6dvh);width:41em;
 }
-.invite img{pointer-events:none}
 .ticket{
   display:flex;width:100%;height:17.4em;rotate:-4deg;color:#952519;
   filter:drop-shadow(.4em .85em .07em #36040375) drop-shadow(0 .2em .4em #42000065);
@@ -39,7 +49,7 @@ main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) 
 }
 .admit,.stub,.speech,.slip,.wish,#program{
   background-color:var(--paper);
-  background-image:linear-gradient(116deg,#fff7dacc,#fff1d28a),url(/stage.webp);
+  background-image:linear-gradient(116deg,#fff7dacc,#fff1d28a),var(--lake);
   background-size:100% 100%,350% auto;background-position:50% 35%;
 }
 .admit,.stub{
@@ -54,29 +64,30 @@ main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) 
   outline:.07em solid currentColor;outline-offset:.22em;pointer-events:none;
 }
 .admit:after{
+  --bloom:url(/bloom.svg);
   content:"";position:absolute;inset:1.05em;
-  background:url(/bloom.svg) left top,url(/bloom.svg) right top,url(/bloom.svg) left bottom,url(/bloom.svg) right bottom;
+  background:var(--bloom) left top,var(--bloom) right top,var(--bloom) left bottom,var(--bloom) right bottom;
   background-size:2.6em;background-repeat:no-repeat;
 }
-.fine,.stub span,#act,.wish label,.slip strong{
+.fine,.stub .admission,#act,.wish label,.slip strong{
   font:700 1em/1.15 AlegreyaSans,sans-serif;text-transform:uppercase;letter-spacing:.21em;
 }
 .fine{display:flex;align-items:center;gap:1em;color:#8e3926}
 .fine:before,.fine:after{content:"✦";font-size:1.15em;color:#ba8236}
-.logotype{font:500 8.2em/.98 var(--serif);display:flex;align-items:center;letter-spacing:-.055em;margin:-.055em 0 .06em}
-.logotype img{height:.48em;margin:.1em 0 0 .13em;rotate:4deg}
-.event{font:600 2.08em/1 Caveat,cursive;color:#602b20}
+.logotype{font:500 8.2em/.98 TicketSerif,Georgia,serif;display:flex;align-items:center;letter-spacing:-.055em;margin:-.055em 0 .06em}
+.logotype .seal{background:url(/seal.svg) center/contain no-repeat;aspect-ratio:1200/2280;height:.48em;margin:.1em 0 0 .13em;rotate:4deg}
+.event{font:600 2.08em/1 TicketHand,cursive;color:#602b20}
 .stub{width:21%;background-color:#fddc99;background-image:linear-gradient(120deg,#ffefbe,#eabd78);gap:.9em;transform-origin:left top;
   transform:translate(calc(var(--pull,0) * 2em),calc(var(--pull,0) * 5em)) rotate(calc(var(--pull,0) * 17deg))}
-.stub img{width:2.85em}
-.stub span{writing-mode:vertical-rl;font-size:1.12em}
+.stub .heart{background:url(/heart.svg) center/contain no-repeat;aspect-ratio:1;width:2.85em}
+.stub .admission{writing-mode:vertical-rl;font-size:1.12em}
 .stub small{font-weight:bold;font-size:1em;letter-spacing:.09em}
 .hint{position:absolute;top:122%;left:43%;color:#fff4c9;white-space:nowrap;
-  font:600 2.25em/1 Caveat,cursive;rotate:-5deg;text-shadow:1px 2px 3px #66110e;transition:opacity .25s}
+  font:600 2.25em/1 TicketHand,cursive;rotate:-5deg;text-shadow:1px 2px 3px #66110e;transition:opacity .25s}
 .hint svg{width:2.55em;height:1.8em;margin:-1.1em 0 0 .23em;vertical-align:middle;animation:nudge 2s ease-in-out infinite}
 .invite:hover .ticket,.invite:focus-visible .ticket{scale:1.048;rotate:-1deg}
 .invite:hover .stub{translate:.13em .1em;rotate:2deg}
-#theatre:not([data-page=start]) .invite{visibility:hidden;pointer-events:none}
+#theatre:not([data-page=start]) .invite{visibility:hidden;pointer-events:none;transition:visibility .55s}
 #theatre:not([data-page=start]) .stub{transform:translate(7em,32em) rotate(52deg);opacity:0}
 #theatre:not([data-page=start]) .admit{transform:translate(-3em,31em) rotate(-22deg);opacity:0}
 #theatre:not([data-page=start]) .hint{opacity:0}
@@ -86,6 +97,7 @@ main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) 
   font:700 clamp(16px,1.3vw,22px)/1.1 AlegreyaSans,sans-serif;
   color:#fff2d0;background:#6b1715eb;border:1px solid #ffd68a;border-radius:99px;padding:.62em 1.05em;
   box-shadow:0 3px 8px #42170738;min-height:42px}
+#theatre[data-page=start],#theatre[data-page=start] .wings>*,.fine,.stub .admission,.stub small{font-family:TicketSans,sans-serif}
 .wings>*:hover,.return:hover{background:#fff2ce;color:#742118}
 .wings [popovertarget]{margin-left:auto}
 [data-page=start] .wings [popovertarget],#theatre:not([data-page=start]) .wings a{display:none}
@@ -130,6 +142,9 @@ main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) 
 [data-step=hello]{flex-direction:column;align-items:center!important}
 [data-step=hello]>button{min-width:65%;rotate:-1.2deg}
 [data-step=hello]>button+button{rotate:1.2deg}
+/* The first exchange can open even when the rest of the fonts are still in flight. */
+#theatre[data-page=hello] #line,#theatre [data-step=hello]>button{font-family:TicketHand,cursive}
+#theatre[data-page=hello] :is(#act,.wings>*){font-family:TicketSans,sans-serif}
 .wish,.slip{padding:18px;width:100%;text-align:left;border:1px solid var(--border);box-shadow:3px 4px 0 #62271529}
 .wish label,.slip strong{font-size:14px;letter-spacing:.12em;color:var(--wine)}
 #words{resize:none;display:block;width:100%;color:var(--ink);font:500 clamp(17px,1.4vw,23px) var(--serif);border:0;border-bottom:1px solid #965a37;outline-offset:1px;padding:6px;background:#fffaf072;margin:5px 0 12px}
@@ -197,7 +212,7 @@ main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) 
   .invite{font-size:2.13vw}
   .hint{font-size:3.4em;left:24%;top:136%}
   .fine{font-size:1.34em}
-  .stub span{font-size:1.08em}
+  .stub .admission{font-size:1.08em}
   .event{font-size:2.25em}
   .stub small{font-size:1.23em}
   .wings{gap:5px}
@@ -252,9 +267,10 @@ body:has(#theatre:not([hidden])){overflow:hidden}
   .play:has(.cast:not([hidden])) .cast{margin-bottom:3dvh}
 }
 #theatre:before{
-  content:"";position:absolute;inset:0;background:url(/finale.webp) center/cover no-repeat;opacity:0;
+  content:"";position:absolute;inset:0;background:center/cover no-repeat;opacity:0;
   transition:opacity 1.65s;pointer-events:none
 }
+#theatre:is([data-page=review],[data-page=launch],[data-page=end]):before{background-image:url(/finale.webp)}
 #theatre[data-page=end]:before{opacity:1}
 [data-page=end] .speech:after{border-color:#ffdfa7}
 [data-page=end] .play .responses{align-self:end}
@@ -270,7 +286,7 @@ body:has(#theatre:not([hidden])){overflow:hidden}
   #theatre[data-page=end] .play .speech{width:min(65vw,650px)}
 }
 @media(max-aspect-ratio:4/5){
-  #theatre .drape{background-image:url(/portrait.webp);background-size:200% 100%;background-position:left center}
+  #theatre .drape{background-image:url(/portrait.webp),url(/ticket/portrait.webp);background-size:200% 100%;background-position:left center}
   #theatre .right{background-position:right center}
   #theatre:before{background-size:auto 84%;background-position:50% 0;background-color:#13284a}
   #theatre[data-page=end] .play{padding:9dvh 6vw 12dvh}

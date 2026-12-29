@@ -32,20 +32,22 @@ priv fn ticket(mut v: web.View<web.NoMsg>) {
                 v.span { v =>
                     v.class("logotype")
                     v.text("Lala")
-                    v.img("/seal.svg", "拉拉") { v => v.attr("lang","zh") }
+                    prop("seal",mut v)
                 }
                 v.span { v => v.class("event"); v.text("A wedding on the lake") }
             }
             v.span { v =>
                 v.class("stub")
-                v.img("/heart.svg","") { v => v.attr("width","36") }
-                v.span { v => v.text("Admit one") }
+                prop("heart",mut v)
+                v.span { v => v.class("admission"); v.text("Admit one") }
                 v.small { v => v.text("№ 017") }
             }
         }
         v.span { v =>
             v.class("hint")
-            v.text("Tear your ticket")
+            v.span { v => v.class("tear"); v.text("Tear your ticket") }
+            v.span { v => v.class("wait"); v.text("Opening…") }
+            v.span { v => v.class("retry"); v.text("Try again") }
             v.svg("0 0 95 59") { v =>
                 v.svg_path("M2 49Q42 56 64 30Q73 15 60 20Q49 29 63 33Q83 37 89 4M77 13L89 3L93 18")
             }

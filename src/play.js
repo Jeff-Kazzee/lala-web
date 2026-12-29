@@ -1,5 +1,5 @@
 // The stage is a local simulation. No prompts, permissions or files leave the page.
-import { puppet } from './puppets.js'
+import { puppet } from '/puppets.js'
 
 const $ = s => document.querySelector(s)
 const all = s => [...document.querySelectorAll(s)]
@@ -28,35 +28,7 @@ $('#guide').addEventListener('beforetoggle',e=>{
 const originalThread = $('.thread path').getAttribute('d')
 const initial = () => ({page:'start', wish:input.defaultValue, ink:'red', builder:1, intro:'wedding', revision:false, files:{}})
 let state = initial()
-let dispose = [], sound, muted = true
-
-// Short paper, wood and bell effects, enabled only by the sound control.
-function foley(kind) {
-  if (muted || !sound) return
-  const now = sound.currentTime
-  const noise = kind === 'enter'
-  const source = noise ? sound.createBufferSource() : sound.createOscillator()
-  const gain = sound.createGain()
-  let duration = .13
-  if (noise) {
-    duration = .44
-    const b = sound.createBuffer(1, sound.sampleRate * duration, sound.sampleRate)
-    const data = b.getChannelData(0)
-    for (let i=0;i<data.length;i++) data[i] = (Math.random()*2-1)*(.7+.3*Math.cos(i/120))
-    source.buffer = b
-  } else {
-    const ring = ['release','accept','join','inspect','sound'].includes(kind)
-    if (ring) duration = .95
-    source.frequency.value = ring ? 880 : 390
-    if (!ring) source.frequency.exponentialRampToValueAtTime(110,now+.09)
-  }
-  gain.gain.setValueAtTime(.001,now)
-  gain.gain.exponentialRampToValueAtTime(noise ? .065 : .09,now+.014)
-  gain.gain.exponentialRampToValueAtTime(.0001,now+duration)
-  source.connect(gain).connect(sound.destination)
-  source.start(now)
-  source.stop(now+duration)
-}
+let dispose = [], foley
 
 function sprinkle(target, n, className) {
   target.replaceChildren()
@@ -167,14 +139,6 @@ function perform(action) {
   if(menu.matches(':popover-open')) menu.hidePopover()
   if(Object.hasOwn(places,action)){highlight(action);return}
   switch(action) {
-    case 'sound': {
-      sound ??= new AudioContext()
-      muted=!muted
-      if(!muted) {sound.resume();foley('sound')}
-      cue('sound').setAttribute('aria-pressed',!muted)
-      cue('sound').querySelector('span').textContent=muted?'Sound off':'Sound on'
-      break
-    }
     case 'back': state=history.pop() || initial();render();break
     case 'restart': history.length=0;state=initial();render();break
     case 'enter':
@@ -221,29 +185,12 @@ function perform(action) {
 
 stage.addEventListener('click',e=>{
   const button=e.target.closest('[data-cue]')
-  if(button && !(button===ticket && state.page!=='start')) perform(button.dataset.cue)
+  // The inline ticket controls keep ownership across startup.
+  if(button && !['enter','sound'].includes(button.dataset.cue)) perform(button.dataset.cue)
 })
 input.addEventListener('input',()=>{input.setCustomValidity('');state.wish=input.value})
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();perform('send')}})
 
-// The ticket also works as a normal button for taps and keyboard activation.
-const ticket=$('.invite')
-let start
-ticket.addEventListener('pointerdown',e=>{
-  if(e.button!==0)return
-  start=[e.clientX,e.clientY]
-  ticket.setPointerCapture(e.pointerId)
-})
-ticket.addEventListener('pointermove',e=>{
-  if(!start)return
-  const pull=Math.min(1,Math.hypot(start[0]-e.clientX,start[1]-e.clientY)/80)
-  ticket.style.setProperty('--pull',pull)
-  if(pull>=1){start=null;perform('enter')}
-})
-for (const event of ['pointerup','pointercancel','lostpointercapture']) ticket.addEventListener(event,()=>{
-  start=null
-  ticket.style.removeProperty('--pull')
-})
 // While the cord is held, draw the loose end exactly under the finger.
 const cast=$('.cast')
 let drag=null
@@ -292,5 +239,9 @@ function route(){
     render(location.hash==='#play')
   }
 }
-window.addEventListener('hashchange',route)
-route()
+export function start(playSound) {
+  foley=playSound
+  window.addEventListener('hashchange',route)
+  route()
+  return () => perform('enter')
+}

@@ -19,7 +19,7 @@ priv fn download(mut v: web.View<web.NoMsg>) {
 priv fn brand(mut v: web.View<web.NoMsg>) {
     v.a("#play") { v =>
         v.class("brand")
-        v.img("/heart.svg", "") { v => v.attr("width", "39") }
+        v.img("/heart.svg", "") { v => v.attr("width", "39"); v.attr("loading","lazy") }
         v.text("Lala")
     }
 }
@@ -51,7 +51,7 @@ priv fn hero(mut v: web.View<web.NoMsg>) {
             v.class("intro")
             v.h1 { v =>
                 v.text("Lala")
-                v.img("/seal.svg", "拉拉") { v => v.attr("lang", "zh") }
+                v.img("/seal.svg", "拉拉") { v => v.attr("lang", "zh"); v.attr("loading","lazy") }
             }
             v.p { v =>
                 v.class("tagline")
@@ -204,7 +204,23 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
     }
 }
 
-priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+// The first painted frame needs no external styles, fonts or scenery.
+// Embed only the small, checked-in previews and ticket glyphs.
+priv fn entry_styles() -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let css = std.sys.Fs.read_text("play.css")?
+    for name in ["curtain.webp", "portrait.webp", "stage.webp", "hand.woff2", "serif.woff2", "sans.woff2"] {
+        let mime = if name.ends_with(".woff2") { "font/woff2" } else { "image/webp" }
+        let data = web.base64_encode(std.sys.Fs.read("src/ticket/$name")?)
+        css = css.replace("/ticket/$name", "data:$mime;base64,$data")
+    }
+    for name in ["heart.svg", "seal.svg", "bloom.svg", "boat.svg"] {
+        let data = web.base64_encode(std.sys.Fs.read("assets/$name")?)
+        css = css.replace("/$name", "data:image/svg+xml;base64,$data")
+    }
+    css
+}
+
+priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let site = web_build.Site.new("dist")
     site.origin = "https://graceful-cairn-pp3z.here.now"
     site.public_dir = "assets"
@@ -212,7 +228,7 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     site.emit_manifest = false
     let head = web.Head.new("Lala 拉拉 · A desktop app for teams of AI agents")
     head.description = "Give your agents one goal, follow their boats and review their work. Download Lala for Windows, macOS or Linux."
-    head.theme_color = "#fff1d9"
+    head.theme_color = "#900e12"
     head.canonical = site.canonical("/")
     head.og = web.OgMeta {
         site_name: "Lala",
@@ -224,14 +240,20 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
         image_alt: "Two boats tied by red silk on a mountain lake.",
     }
     head.favicon_svg("/heart.svg")
-    head.stylesheet(site.add_asset("style.css", "style.css")?)
-    head.stylesheet(site.add_asset("play.css", "play.css")?)
-    head.module_script("/play.js")
+    head.style(std.sys.Fs.read_text("style.css")?)
+    head.style(entry_styles()?)
+    let play = site.add_asset("play.js", "src/play.js")?
+    head.modulepreload(play)
+    head.modulepreload("/puppets.js")
+    head.modulepreload("/puppets/brush.js")
+    head.modulepreload("/puppets/women.js")
+    let ticket_script = std.sys.Fs.read_text("src/ticket.js")?
     let v = web.View.new<web.NoMsg>()
     v.main_el { v =>
-        // The browser resolves :target only after deferred modules finish.
+        // Only this repository's static script goes through raw_trusted.
         v.el("script") { v =>
-            v.text("document.currentScript.parentElement.dataset.ticket = !/^#(home|tour|story|window)$/.test(location.hash)")
+            v.attr("data-play", play)
+            v.raw_html(web.SafeHtml.raw_trusted(ticket_script.clone()))
         }
         v.div { v => v.attr("id","play") }
         theatre(mut v)
@@ -252,6 +274,7 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
 pub fn main() -> u8 {
     provide { std.sys.Host } {
         try { build()?; 0u8 } catch {
+            std.Malformed { .. } => { std.sys.Stdio.eprintln("Invalid text in a site asset."); 1u8 }
             e => {
                 std.sys.Stdio.eprintln("Build failed: $e")
                 1u8
