@@ -1,0 +1,4 @@
+Workspace {
+    members: [".cache/pkg/web", ".cache/pkg/web_build", "src"]
+    default: ["src"]
+}

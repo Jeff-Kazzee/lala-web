@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+rev=49f7dca595840836a4edbdd2894113de9f5e3cd0
+archive=.cache/framework.tar.gz
+mkdir -p .cache target
+if [[ ! -f "$archive" ]]; then
+  curl --fail --location --remove-on-error "https://codeload.github.com/anomalyco/blood-web/tar.gz/$rev" -o "$archive"
+fi
+echo "d59a16a195849b965f3e88f4401ada78a586da2bcda6ca98d6f7818633de449a  $archive" | sha256sum -c -
+tar -xzf "$archive" -C .cache --strip-components=1 "blood-web-$rev/pkg/web" "blood-web-$rev/pkg/web_build"
+blood check --all-errors
+blood build lala.main -o target/lala
+# Keep obsolete hashed files out of the publish directory.
+if [[ -e dist ]]; then mv dist "$(mktemp -d target/previous.XXXXXXXX)/dist"; fi
+./target/lala

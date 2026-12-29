@@ -1,0 +1,11 @@
+Package {
+    name: "lala"
+    src: "."
+    entry: "lala.main"
+    deps: [
+        Dep { name: "web", caps: [] }
+        Dep { name: "web_build", caps: [.Fs, .Stdio] }
+    ]
+    caps: [.Fs, .Stdio]
+    test_caps: []
+}
