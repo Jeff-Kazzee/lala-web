@@ -186,6 +186,7 @@ priv fn theatre(mut v: web.View<web.NoMsg>) {
         v.div { v => v.class("fireflies"); v.aria_hidden() }
         v.div { v =>
             v.class("play")
+            v.hidden(true)
             script(mut v)
         }
         ticket(mut v)

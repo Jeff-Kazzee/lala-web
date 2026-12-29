@@ -3,6 +3,46 @@ const {chromium} = require('playwright-core')
 const assert = require('node:assert/strict')
 const {resolve} = require('node:path')
 
+async function firstPaint(browser,width,height,hash='',javaScriptEnabled=true) {
+  const page=await browser.newPage({viewport:{width,height},javaScriptEnabled})
+  let resume
+  const gate=new Promise(resolve=>{resume=resolve})
+  await page.route('**/*',async route=>{
+    const url=new URL(route.request().url())
+    assert.equal(url.origin,'https://lala.test')
+    if(javaScriptEnabled && url.pathname==='/play.js') await gate
+    await route.fulfill({path:resolve('dist',url.pathname.slice(1)||'index.html')})
+  })
+  try {
+    await page.goto('https://lala.test/'+hash,{waitUntil:'commit'})
+    await page.locator('#product').waitFor({state:'attached'})
+    // Wait for a styled frame while the tour module is still unavailable.
+    if(!javaScriptEnabled) await page.waitForLoadState('load')
+    else await page.evaluate(async()=>{
+      await Promise.all([...document.querySelectorAll('link[rel=stylesheet]')]
+        .map(link=>link.sheet || new Promise(done=>link.onload=done)))
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
+    })
+    const ticket=javaScriptEnabled && (!hash || hash==='#play')
+    const verify=async()=>{
+      assert.equal(await page.locator('#product').isVisible(),!ticket,'product visibility at '+(hash||'/'))
+      assert.equal(await page.locator('.invite').isVisible(),ticket,'ticket visibility')
+      assert.equal(await page.locator('.play').isVisible(),false)
+      assert.equal(await page.locator('[data-cue=back]').isVisible(),false)
+      if(ticket) assert(await page.locator('.left.drape').isVisible())
+      else assert(await page.locator(hash||'#home').isVisible())
+    }
+    await verify()
+    resume()
+    await page.waitForLoadState('load')
+    await verify()
+    console.log('First paint passed',width,hash||'/',javaScriptEnabled?'delayed script':'no script')
+  } finally {
+    resume()
+    await page.close()
+  }
+}
+
 async function run(browser,width,height,motion) {
   const page=await browser.newPage({viewport:{width,height},reducedMotion:motion})
   const errors=[]
@@ -87,6 +127,11 @@ async function run(browser,width,height,motion) {
 async function main(){
   const browser=await chromium.launch({executablePath:process.env.CHROME,proxy:{server:'http://127.0.0.1:1'}})
   try{
+    await firstPaint(browser,1280,800)
+    await firstPaint(browser,390,844)
+    await firstPaint(browser,390,844,'#play')
+    for(const hash of ['#home','#tour','#window','#story']) await firstPaint(browser,1280,800,hash)
+    await firstPaint(browser,390,844,'',false)
     await run(browser,1280,800,'no-preference')
     await run(browser,390,844,'reduce')
   } finally {await browser.close()}

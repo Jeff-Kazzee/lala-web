@@ -229,6 +229,10 @@ priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     head.module_script("/play.js")
     let v = web.View.new<web.NoMsg>()
     v.main_el { v =>
+        // The browser resolves :target only after deferred modules finish.
+        v.el("script") { v =>
+            v.text("document.currentScript.parentElement.dataset.ticket = !/^#(home|tour|story|window)$/.test(location.hash)")
+        }
         v.div { v => v.attr("id","play") }
         theatre(mut v)
         v.div { v =>

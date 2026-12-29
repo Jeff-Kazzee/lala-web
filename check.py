@@ -10,7 +10,7 @@ ids, targets, files, downloads = set(), set(), set(), []
 class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
-        if tag == "script":
+        if tag == "script" and "src" in values:
             assert values.get("type") == "module" and values.get("src") == "/play.js"
         if "id" in values:
             assert values["id"] not in ids, values["id"]
@@ -29,7 +29,12 @@ class Page(HTMLParser):
                 downloads.append(url)
 
 
-Page().feed((root / "index.html").read_text(encoding="utf-8"))
+html = (root / "index.html").read_text(encoding="utf-8")
+Page().feed(html)
+# Only the entry choice runs before the tour module, ahead of both views.
+entry = "<script>document.currentScript.parentElement.dataset.ticket = !/^#(home|tour|story|window)$/.test(location.hash)</script>"
+assert html.count("<script") == 2
+assert html.index(entry) < html.index('id="theatre"') < html.index('id="product"')
 assert not targets - ids, targets - ids
 assert {"home", "tour", "story", "downloads", "opening", "day", "night"} <= targets
 assert len(downloads) == 4 and {Path(url).suffix for url in downloads} == {".exe", ".dmg", ".rpm", ".deb"}

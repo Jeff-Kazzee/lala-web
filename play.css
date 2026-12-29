@@ -1,5 +1,15 @@
 @font-face{font-family:Caveat;src:url(/caveat.ttf);font-weight:600;font-display:swap}
 [hidden]{display:none!important}
+/* Until route() is ready, show the ticket only on story entry. Without
+   scripts the product page stays visible. Skip to app also works on module failure. */
+main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]){
+  display:block!important
+}
+main[data-ticket=true]:not(:has(#product :target)) > #theatre:not([data-ready]) ~ #product{
+  display:none
+}
+#theatre:not([data-ready]) [data-cue=back]{display:none}
+#theatre:not([data-ready]) :is(.invite,[data-cue=sound]){cursor:progress}
 #theatre{
   --wine:#8c1e15;--paper:#ffefc9;--border:#ae6930;--ink:#401c15;--ink2:#722b1b;
   color:var(--ink);isolation:isolate;position:relative;height:100vh;height:100dvh;
