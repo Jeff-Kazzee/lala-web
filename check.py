@@ -130,7 +130,7 @@ installers = {
 expected = {
     "GitHub ↗": repo,
     "Docs ↗": f"{repo}/tree/main/docs",
-    "Website source ↗": "https://github.com/Jeff-Kazzee/lala-web/tree/story/lake-theatre",
+    "Website source ↗": "https://github.com/kazzee-labs/lala-web/tree/story/lake-theatre",
     "Setup guide ↗": app["installUrl"],
     "Release notes ↗": app["downloadUrl"],
 }
