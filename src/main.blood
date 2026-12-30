@@ -33,12 +33,12 @@ priv fn hero(mut v: web.View<web.NoMsg>) {
             v.nav { v =>
                 v.a("#tour") { v => v.text("How it works") }
                 v.a("#story") { v => v.text("The wedding") }
-                v.a("https://github.com/Jeff-Kazzee/lala/tree/main/docs") { v =>
+                v.a("https://github.com/kazzee-labs/lala/tree/main/docs") { v =>
                     v.text("Docs")
                     icon("M5 19 19 5M6 5h13v13", mut v)
                 }
             }
-            v.a("https://github.com/Jeff-Kazzee/lala") { v =>
+            v.a("https://github.com/kazzee-labs/lala") { v =>
                 v.class("github")
                 v.svg("0 0 16 16") { v =>
                     v.aria_hidden()
@@ -143,8 +143,8 @@ priv fn story(mut v: web.View<web.NoMsg>) {
     }
     v.footer { v =>
         brand(mut v)
-        v.a("https://github.com/Jeff-Kazzee/lala-web") { v => v.text("Website source") }
-        v.a("https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md") { v => v.text("Getting started") }
+        v.a("https://github.com/kazzee-labs/lala-web/tree/story/lake-theatre") { v => v.text("Website source") }
+        v.a("https://github.com/kazzee-labs/lala/blob/main/docs/get-started.md") { v => v.text("Getting started") }
         download(mut v)
     }
 }
@@ -160,7 +160,7 @@ priv fn close_button(target: str, mut v: web.View<web.NoMsg>) {
 }
 
 priv fn installer(platform: str, file: str, format: str, mut v: web.View<web.NoMsg>) {
-    v.a("https://github.com/Jeff-Kazzee/lala/releases/download/v0.1.1/$file") { v =>
+    v.a("https://github.com/kazzee-labs/lala/releases/download/v0.1.1/$file") { v =>
         v.class("installer")
         v.text(platform)
         v.span { v => v.text(format) }
@@ -189,8 +189,8 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
         installer("Debian / Ubuntu", "Lala_0.1.1_amd64.deb", "x64 · .deb", mut v)
         installer("Fedora / RHEL", "Lala-0.1.1-1.x86_64.rpm", "x64 · .rpm", mut v)
         v.div { v =>
-            v.a("https://github.com/Jeff-Kazzee/lala/blob/main/docs/get-started.md") { v => v.text("Setup guide ↗") }
-            v.a("https://github.com/Jeff-Kazzee/lala/releases/tag/v0.1.1") { v => v.text("Release notes ↗") }
+            v.a("https://github.com/kazzee-labs/lala/blob/main/docs/get-started.md") { v => v.text("Setup guide ↗") }
+            v.a("https://github.com/kazzee-labs/lala/releases/tag/v0.1.1") { v => v.text("Release notes ↗") }
         }
     }
     v.div { v =>
@@ -205,7 +205,7 @@ priv fn panels(mut v: web.View<web.NoMsg>) {
 
 priv fn build() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     let site = web_build.Site.new("dist")
-    site.origin = "https://graceful-cairn-pp3z.here.now"
+    site.origin = "https://justlalaapp.xyz"
     site.public_dir = "assets"
     site.emit_cf_headers = false
     site.emit_manifest = false
